@@ -183,6 +183,7 @@
             <div class="skill-pills">
               <span class="pill">PyTorch</span>
               <span class="pill">LLVM</span>
+              <span class="pill">MLIR</span>
               <span class="pill">Cranelift</span>
               <span class="pill">Google OR-Tools</span>
               <span class="pill">Jax/Flax</span>
@@ -215,12 +216,48 @@
         </div>
 
         <div class="projects-list">
+          <!-- LLVM -->
+          <article class="project-entry">
+            <div class="project-top">
+              <div class="project-title-group">
+                <h3 class="project-heading">
+                  <a href="https://github.com/llvm/llvm-project/pull/250801" target="_blank" rel="noopener"
+                    class="project-title-link">
+                    <span>LLVM [Contributor]</span>
+                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                      aria-hidden="true">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                      <polyline points="15 3 21 3 21 9"></polyline>
+                      <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                  </a>
+                </h3>
+                <span class="lang-pill">C++</span>
+                <span class="lang-pill">TableGen</span>
+              </div>
+              <a href="https://github.com/llvm/llvm-project/pull/250801" target="_blank" rel="noopener"
+                class="project-url-badge" title="View pull request on GitHub">
+                <span>github.com</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17l9.2-9.2M17 17V8H8" />
+                </svg>
+              </a>
+            </div>
+            <ul class="project-bullets">
+              <li>Encountered X86 ISel crash on bfloat16 broadcasts while building Mojo for Intel Arrow Lake and reduced it to a minimal LLVM IR reproducer. Filed bug reports with Modular (#7964) and LLVM (#250773, LLVM 23 regression).</li>
+              <li>Fixed crash in LLVM’s X86 backend by adding missing AVX2 TableGen VPBROADCASTW patterns for v8bf16/v16bf16.</li>
+              <li>Guarded SelectionDAG against rewriting broadcasts into unsupported 256-bit bf16 vectors on AVX2 CPUs.</li>
+            </ul>
+          </article>
+
           <!-- Mojo Compiler & STL -->
           <article class="project-entry">
             <div class="project-top">
               <div class="project-title-group">
                 <h3 class="project-heading">
-                  <a href="https://github.com/modular/modular/pull/7311" target="_blank" rel="noopener"
+                  <a href="https://github.com/modular/modular/commits?author=ethqnol" target="_blank" rel="noopener"
                     class="project-title-link">
                     <span>Mojo Compiler &amp; STL [Contributor]</span>
                     <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -232,11 +269,12 @@
                     </svg>
                   </a>
                 </h3>
+                <span class="lang-pill">MLIR</span>
                 <span class="lang-pill">Mojo</span>
                 <span class="lang-pill">C++</span>
               </div>
-              <a href="https://github.com/modular/modular/pull/7311" target="_blank" rel="noopener"
-                class="project-url-badge" title="View pull request on GitHub">
+              <a href="https://github.com/modular/modular/commits?author=ethqnol" target="_blank" rel="noopener"
+                class="project-url-badge" title="View commits on GitHub">
                 <span>github.com</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -245,8 +283,9 @@
               </a>
             </div>
             <ul class="project-bullets">
-              <li>Fixed LLVM codegen bug by mapping SIMD comparisons to FCMP UNE, correcting vector NaN evaluation</li>
-              <li>Wrote tests validating IR emission and SIMD lane boolean reduction behavior</li>
+              <li>Resolved false-positive infinite recursion warnings in Mojo’s semantic CFG pass (LowerSemanticCF) by tracking HLCF loop break operations across nested subregions.</li>
+              <li>Fixed LLVM codegen bug by mapping SIMD comparisons to FCMP UNE, correcting vector NaN evaluation.</li>
+              <li>Wrote MLIR regression and Mojo integration test suites to validate control flow lowering and IR emission.</li>
             </ul>
           </article>
 
@@ -318,8 +357,8 @@
             </div>
             <ul class="project-bullets">
               <li>Developing a pure Mojo machine learning library with Sklearn ergonomics and zero Python runtime dependencies.</li>
-              <li>Leveraged strict traits, static polymorphism, and generic SIMD types across float/int bit-widths to optimize ML models (Linear models, Random Forests, K-Means). Average of 1.9 times faster than Sklearn. <a href="https://ethqnol.github.io/strata-mojo/#explanation/benchmarks" target="_blank" rel="noopener">See benchmarks</a></li>
-              <li>Applied LAPACK/BLAS to handle linear algebra computation.</li>
+              <li>Leveraged strict traits, static polymorphism, and generic SIMD types across float/int bit-widths to optimize ML models (Linear models, Random Forests, K-Means). Average of 1.31x faster than Sklearn. <a href="https://ethqnol.github.io/strata-mojo/#explanation/benchmarks" target="_blank" rel="noopener">See benchmarks</a></li>
+              <li>Uses LAPACK/BLAS for linear algebra; 4th most downloaded library in the Modular/Mojo ecosystem.</li>
             </ul>
             <div class="code-install">
               <code>pixi add strata</code>
@@ -355,9 +394,9 @@
               </a>
             </div>
             <ul class="project-bullets">
-              <li>Built an end-to-end compiled language called Salmon, that targets native machine code via LLVM IR</li>
+              <li>Built an end-to-end compiled language called Salmon that targets native machine code via LLVM IR</li>
               <li>Implemented SSA code-gen using LLVM C++ API with scope management &amp; dynamic list runtime structs.</li>
-              <li>Designed deterministic resource cleanup via a LIFO defer unwinding stack.</li>
+              <li>Designed deterministic resource cleanup via a LIFO <code>defer</code> unwinding stack.</li>
             </ul>
           </article>
 
@@ -397,106 +436,6 @@
               <code>pip install kluster-fudge</code>
             </div>
           </article>
-
-          <!-- CubeCL Contribution -->
-          <article class="project-entry">
-            <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://github.com/tracel-ai/cubecl" target="_blank" rel="noopener"
-                    class="project-title-link">
-                    <span>CubeCL (TracelAI) [Contributor]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">Rust</span>
-              </div>
-              <a href="https://github.com/tracel-ai/cubecl" target="_blank" rel="noopener" class="project-url-badge"
-                title="View repository on GitHub">
-                <span>github.com</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
-            </div>
-            <ul class="project-bullets">
-              <li>Contributed upstream bug fix to CubeCL, a multi-platform GPU compute language extension for Rust.</li>
-            </ul>
-          </article>
-
-          <!-- Modular Community Contribution -->
-          <article class="project-entry">
-            <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://github.com/modular/modular-community/pull/348" target="_blank" rel="noopener"
-                    class="project-title-link">
-                    <span>Modular Community &amp; Prefix Ecosystem (Modular AI) [Contributor]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">Mojo</span>
-              </div>
-              <a href="https://github.com/modular/modular-community/pull/348" target="_blank" rel="noopener"
-                class="project-url-badge" title="View pull request on GitHub">
-                <span>github.com</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
-            </div>
-            <ul class="project-bullets">
-              <li>Resolved critical packaging automation failure by debugging and patching CI/CD scripts for the Mojo toolchain.</li>
-            </ul>
-          </article>
-
-          <!-- Rust ML Libraries -->
-          <article class="project-entry">
-            <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://crates.io/users/ethqnol" target="_blank" rel="noopener"
-                    class="project-title-link">
-                    <span>Rust ML Libraries (Crates.io) [Author]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">Rust</span>
-              </div>
-              <a href="https://crates.io/users/ethqnol" target="_blank" rel="noopener" class="project-url-badge"
-                title="View profile on Crates.io">
-                <span>crates.io</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
-            </div>
-            <ul class="project-bullets">
-              <li>Built Rust library for survival analysis and a library for K-Modes algorithm (<strong>combined 2000 downloads</strong>).</li>
-              <li>Implemented Newton-Raphson and AdamW optimizers, with L1/L2 regularization for feature selection.</li>
-            </ul>
-          </article>
         </div>
       </section>
 
@@ -517,10 +456,10 @@
 
           <div class="experience-content">
             <ul class="experience-bullets">
-              <li>Performed clustering analysis on public health data; <strong>co-authoring 2 in-progress papers targeting PLOS One</strong>.</li>
+              <li>Performed clustering analysis on public health data.</li>
               <li>Developed novel method to find the best clustering from clusterings generated with different hyperparameters.</li>
               <li>Replicated &amp; verified cancer prediction computational models in published papers.</li>
-              <li>Co-designed a custom featurizer for a cancer prognostic machine learning model with an MIT PostDoc.</li>
+              <li>Co-designed <strong>a custom featurizer</strong> for a cancer prognostic machine learning model with an MIT PostDoc.</li>
               <li>Had several of my projects featured in an MIT blog post: <a href="https://jclinic.mit.edu/from-traffic-data-to-traits-how-a-slow-clustering-job-led-me-to-mojo/" target="_blank" rel="noopener">See Blog Post</a></li>
             </ul>
           </div>
