@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Potato | Ethan Wu</title>
+  <meta name="description" content="A three-dimensional ASCII potato rotating counter-clockwise in the dark.">
+  <meta name="author" content="Ethan Wu">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    body.potato-void {
+      background-color: #0b0b0b;
+      min-height: 100vh;
+    }
+
+    .void-track {
+      width: 1px;
+      height: 80000px;
+      pointer-events: none;
+    }
+
+    .void-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 15px;
+      white-space: pre;
+      user-select: none;
+    }
+
+    .void-bg {
+      z-index: 1;
+      color: #2e2e2b;
+    }
+
+    .void-fx {
+      z-index: 3;
+      color: #848179;
+      text-shadow: 0 0 3px #0b0b0b, 0 0 6px #0b0b0b;
+    }
+
+    .potato-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 14px 20px;
+      pointer-events: none;
+    }
+
+    .potato-nav,
+    .potato-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      pointer-events: auto;
+      background: rgba(11, 11, 11, 0.72);
+      padding: 4px 10px;
+      border-radius: 3px;
+    }
+
+    .potato-link,
+    .potato-btn {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      background: none;
+      border: none;
+      min-height: 36px;
+      padding: 6px 2px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      transition: color 120ms ease;
+    }
+
+    .potato-link:hover,
+    .potato-link:focus-visible,
+    .potato-btn:hover,
+    .potato-btn:focus-visible {
+      color: var(--accent);
+    }
+
+    .potato-btn {
+      border-bottom: 1px solid var(--rule-strong);
+      padding: 6px 4px;
+    }
+
+    .potato-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .potato-canvas {
+      font-family: var(--font-mono);
+      font-size: clamp(6px, 1.35vw, 15px);
+      line-height: 1.0;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      white-space: pre;
+      user-select: none;
+      margin: 0;
+      text-shadow: 0 0 12px rgba(11, 11, 11, 0.9);
+    }
+
+    .altimeter-hud {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 20;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: rgba(11, 11, 11, 0.72);
+      padding: 8px 12px;
+      border-radius: 3px;
+    }
+
+    .altimeter-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .altimeter-miles {
+      font-size: 1.15rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .altimeter-note {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .altimeter-event {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      min-height: 1.2em;
+    }
+
+    @media (max-width: 640px) {
+      .potato-topbar {
+        padding: 10px 12px;
+      }
+
+      .altimeter-hud {
+        left: 12px;
+        bottom: 12px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .potato-link,
+      .potato-btn {
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+
+<body class="potato-void">
+  <a href="#potato-canvas" class="skip-link">Skip to potato</a>
+
+  <header class="potato-topbar">
+    <nav class="potato-nav" aria-label="Potato navigation">
+      <a href="/" class="potato-link">Portfolio</a>
+      <a href="/fake-terms" class="potato-link">Terms</a>
+    </nav>
+    <div class="potato-controls">
+      <button type="button" id="toggle-spin" class="potato-btn" aria-pressed="false">Pause</button>
+    </div>
+  </header>
+
+  <pre id="void-bg" class="void-layer void-bg" aria-hidden="true"></pre>
+  <pre id="void-fx" class="void-layer void-fx" aria-hidden="true"></pre>
+
+  <main class="potato-stage">
+    <pre id="potato-canvas" class="potato-canvas" tabindex="-1" role="img"
+      aria-label="A three-dimensional ASCII potato slowly rotating counter-clockwise in the dark"></pre>
+  </main>
+
+  <aside class="altimeter-hud" aria-label="Altimeter">
+    <span class="altimeter-label">Potato abyss depth</span>
+    <span id="altimeter-miles" class="altimeter-miles">0.000 mi</span>
+    <span id="altimeter-note" class="altimeter-note">surface</span>
+    <span id="altimeter-event" class="altimeter-event"></span>
+  </aside>
+
+  <div id="void-track" class="void-track" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      const COLS = 68;
+      const ROWS = 30;
+      const RAMP_DEFAULT = ' .,:;-~=+*oO#%@';
+      const RAMP_BINARY = ' 010110101';
+      const RAMP_BLOCKS = ' \u2591\u2592\u2593\u2588';
+      const PX_PER_MILE = 36000;
+
+      // WFC macro-tile chunk: 28x12 tiles, each 4x2 chars => 112x24 tileable pattern
+      const WFC_W = 28;
+      const WFC_H = 12;
+      const TILE_W = 4;
+      const TILE_H = 2;
+      const CHUNK_COLS = WFC_W * TILE_W;
+      const CHUNK_ROWS = WFC_H * TILE_H;
+
+      const bgEl = document.getElementById('void-bg');
+      const fxEl = document.getElementById('void-fx');
+      const canvasEl = document.getElementById('potato-canvas');
+      const milesEl = document.getElementById('altimeter-miles');
+      const noteEl = document.getElementById('altimeter-note');
+      const eventEl = document.getElementById('altimeter-event');
+      const trackEl = document.getElementById('void-track');
+      const toggleBtn = document.getElementById('toggle-spin');
+
+      // Full-viewport monospace grid dimensions (measured dynamically)
+      let charW = 7.8;
+      let bgCols = 140;
+      let bgRows = 52;
+      let bgDirty = true;
+      let lastRowScroll = -1;
+
+      function measureCharMetrics() {
+        const probe = document.createElement('span');
+        probe.textContent = 'MMMMMMMMMM';
+        probe.style.position = 'fixed';
+        probe.style.visibility = 'hidden';
+        probe.style.fontFamily = getComputedStyle(bgEl).fontFamily;
+        probe.style.fontSize = '13px';
+        probe.style.lineHeight = '15px';
+        probe.style.whiteSpace = 'pre';
+        document.body.appendChild(probe);
+        charW = probe.getBoundingClientRect().width / 10 || 7.8;
+        document.body.removeChild(probe);
+        bgCols = Math.max(48, Math.ceil(window.innerWidth / charW) + 2);
+        bgRows = Math.max(24, Math.ceil(window.innerHeight / 15) + 1);
+        bgDirty = true;
+      }
+
+      // ------------------------------------------------------------------
+      // 1. 2D Wave Function Collapse (WFC) subterranean stratum generator
+      // ------------------------------------------------------------------
+      const TILES = [
+        { name: 'EMPTY',    rows: ['    ', '    '], s: [0, 0, 0, 0] },
+        { name: 'SPECK',    rows: [' .  ', '   ,'], s: [0, 0, 0, 0] },
+        { name: 'ROOT_V',   rows: [' |  ', ' |  '], s: [1, 0, 1, 0] },
+        { name: 'ROOT_H',   rows: ['----', '    '], s: [0, 1, 0, 1] },
+        { name: 'ROOT_T',   rows: [' |  ', ' +--'], s: [1, 1, 0, 0] },
+        { name: 'ROOT_T2',  rows: [' |  ', '--+ '], s: [1, 0, 0, 1] },
+        { name: 'CRYSTAL',  rows: [' /\\ ', ' \\/ '], s: [0, 0, 0, 0] },
+        { name: 'VOID_EYE', rows: [' (o)', '    '], s: [0, 0, 0, 0] }
+      ];
+      const EYE_TILE_IDX = 7;
+
+      const DIRS = [
+        [0, -1, 0, 2],
+        [1,  0, 1, 3],
+        [0,  1, 2, 0],
+        [-1, 0, 3, 1]
+      ];
+
+      function tileAllowedNeighbor(aIdx, dirIdx, bIdx) {
+        if (aIdx === EYE_TILE_IDX && bIdx === EYE_TILE_IDX) return false;
+        const opp = DIRS[dirIdx][3];
+        return TILES[aIdx].s[dirIdx] === TILES[bIdx].s[opp];
+      }
+
+      const COMPAT = TILES.map((_, aIdx) =>
+        DIRS.map((_, dIdx) => {
+          let mask = 0;
+          for (let bIdx = 0; bIdx < TILES.length; bIdx++) {
+            if (tileAllowedNeighbor(aIdx, dIdx, bIdx)) mask |= (1 << bIdx);
+          }
+          return mask;
+        })
+      );
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function weightsForDepth(depthMiles) {
+        const w = 1 - Math.exp(-depthMiles / 12);
+        return [
+          Math.max(5, 76 - 56 * w),
+          10 + 10 * w,
+          1.2 + 8 * w,
+          0.9 + 7 * w,
+          0.5 + 4.5 * w,
+          0.5 + 4.5 * w,
+          depthMiles >= 2 ? 0.8 + 7 * w : 0.05,
+          depthMiles >= 4 ? 0.4 + 4.5 * w : 0
+        ];
+      }
+
+      function solveWfcChunk(chunkIndex, depthMiles) {
+        const rng = mulberry32((chunkIndex + 1) * 2654435761);
+        const weights = weightsForDepth(depthMiles);
+        const ALL_MASK = ((1 << TILES.length) - 1) & ~(weights[EYE_TILE_IDX] === 0 ? (1 << EYE_TILE_IDX) : 0);
+
+        const total = WFC_W * WFC_H;
+        const cells = new Uint16Array(total);
+        cells.fill(ALL_MASK);
+
+        const popcount = (m) => {
+          let c = 0;
+          while (m) { m &= m - 1; c++; }
+          return c;
+        };
+
+        const entropyOf = (mask) => {
+          let sumW = 0;
+          let sumWLogW = 0;
+          for (let t = 0; t < TILES.length; t++) {
+            if (mask & (1 << t)) {
+              const wt = weights[t] || 0.001;
+              sumW += wt;
+              sumWLogW += wt * Math.log(wt);
+            }
+          }
+          if (sumW <= 0) return 0;
+          return Math.log(sumW) - sumWLogW / sumW;
+        };
+
+        const queue = [];
+
+        while (true) {
+          let bestIdx = -1;
+          let bestEnt = Infinity;
+
+          for (let i = 0; i < total; i++) {
+            const cnt = popcount(cells[i]);
+            if (cnt <= 1) continue;
+            const ent = entropyOf(cells[i]) + rng() * 0.0001;
+            if (ent < bestEnt) {
+              bestEnt = ent;
+              bestIdx = i;
+            }
+          }
+
+          if (bestIdx === -1) break;
+
+          const mask = cells[bestIdx];
+          let totalW = 0;
+          for (let t = 0; t < TILES.length; t++) {
+            if (mask & (1 << t)) totalW += (weights[t] || 0.001);
+          }
+          let r = rng() * totalW;
+          let chosen = 0;
+          for (let t = 0; t < TILES.length; t++) {
+            if (!(mask & (1 << t))) continue;
+            r -= (weights[t] || 0.001);
+            if (r <= 0) { chosen = t; break; }
+          }
+
+          cells[bestIdx] = 1 << chosen;
+          queue.push(bestIdx);
+
+          while (queue.length > 0) {
+            const cur = queue.pop();
+            const cx = cur % WFC_W;
+            const cy = (cur / WFC_W) | 0;
+            const curMask = cells[cur];
+
+            for (let d = 0; d < 4; d++) {
+              const nx = (cx + DIRS[d][0] + WFC_W) % WFC_W;
+              const ny = cy + DIRS[d][1];
+              if (ny < 0 || ny >= WFC_H) continue;
+              const nIdx = ny * WFC_W + nx;
+              const oldN = cells[nIdx];
+              if (popcount(oldN) <= 1) continue;
+
+              let allowed = 0;
+              for (let t = 0; t < TILES.length; t++) {
+                if (curMask & (1 << t)) allowed |= COMPAT[t][d];
+              }
+              const nextN = oldN & allowed;
+              if (nextN === 0) {
+                cells[nIdx] = 1;
+                queue.push(nIdx);
+              } else if (nextN !== oldN) {
+                cells[nIdx] = nextN;
+                queue.push(nIdx);
+              }
+            }
+          }
+        }
+
+        const lines = new Array(CHUNK_ROWS);
+        for (let r = 0; r < CHUNK_ROWS; r++) lines[r] = '';
+
+        let nonEmpty = 0;
+        for (let ty = 0; ty < WFC_H; ty++) {
+          for (let pr = 0; pr < TILE_H; pr++) {
+            let rowStr = '';
+            for (let tx = 0; tx < WFC_W; tx++) {
+              const m = cells[ty * WFC_W + tx];
+              let tIdx = 0;
+              for (let t = 0; t < TILES.length; t++) {
+                if (m & (1 << t)) { tIdx = t; break; }
+              }
+              if (pr === 0 && tIdx !== 0) nonEmpty++;
+              rowStr += TILES[tIdx].rows[pr];
+            }
+            lines[ty * TILE_H + pr] = rowStr;
+          }
+        }
+
+        return { lines, weirdRatio: nonEmpty / total };
+      }
+
+      const chunkCache = new Map();
+      function getChunk(chunkIndex, depthMiles) {
+        if (!chunkCache.has(chunkIndex)) {
+          chunkCache.set(chunkIndex, solveWfcChunk(chunkIndex, depthMiles));
+          if (chunkCache.size > 10) {
+            const oldestKey = chunkCache.keys().next().value;
+            chunkCache.delete(oldestKey);
+          }
+        }
+        return chunkCache.get(chunkIndex);
+      }
+
+      // ------------------------------------------------------------------
+      // 2. Large Full-Screen Multi-Line ASCII Weird Events
+      // ------------------------------------------------------------------
+      const SPRITES = {
+        boat: [
+          '          |',
+          '         /|\\',
+          '        / | \\',
+          '       /  |  \\',
+          '      /___|___\\',
+          '   _______|_______',
+          '   \\             /',
+          '~^~~\\___________/~~^~'
+        ],
+        mountain: [
+          '              /\\',
+          '             /  \\',
+          '            / /\\ \\        /\\',
+          '           / /  \\ \\      /  \\',
+          '          /        \\    /    \\',
+          '    /\\   /          \\  /      \\',
+          '   /  \\ /            \\/        \\',
+          '  /    \\                        \\'
+        ],
+        balloon: [
+          '    .-----.',
+          '  .\'  | |  \'.',
+          ' /    | |    \\',
+          ' |    | |    |',
+          '  \\   | |   /',
+          '   \'. | | .\'',
+          '     \\|_/',
+          '      | |',
+          '     [___]'
+        ],
+        trainRight: [
+          '      o o o  ____',
+          '     o      |DD|____T_',
+          '    o  _____|  |   |  |\\',
+          '   _  |     |  |___|__| \\',
+          '  |_|_|_____|_________|__]',
+          '   oo   oo   oo   oo  oo'
+        ],
+        trainLeft: [
+          '       ____  o o o',
+          '  _T____|DD|      o',
+          ' /|  |   |  |_____  o',
+          '/ |__|___|  |     |  _',
+          '[__|_________|_____|_|_|',
+          '  oo  oo   oo   oo   oo'
+        ],
+        ufo: [
+          '      _.---._',
+          '    .\'  o o  \'.',
+          ' __/__/_____\\__\\__',
+          '(_________________)',
+          '    /         \\',
+          '   /           \\'
+        ],
+        house: [
+          '       ____||',
+          '      /    ||',
+          '     /______\\',
+          '    /________\\',
+          '    |  _  _  |',
+          '    | | ||_| |',
+          '    |________|'
+        ],
+        civicRight: [
+          '     .--------.',
+          '  __/  |    |  \\___',
+          ' |  _  |____|  _   |',
+          ' \'-(o)--------(o)--\''
+        ],
+        civicLeft: [
+          '       .--------.',
+          '   ___/  |    |  \\__',
+          '  |   _  |____|  _  |',
+          '  \'--(o)--------(o)-\''
+        ],
+        duckRight: [
+          '     __',
+          '   <(o )___',
+          '    ( ._> /',
+          '     `---\''
+        ],
+        duckLeft: [
+          '       __',
+          '  ___( o)>',
+          '  \\ <_. )',
+          '   `---\''
+        ],
+        cartRight: [
+          '  \\',
+          '   \\_______',
+          '   |_|_|_|_|',
+          '   /       \\',
+          '   O       O'
+        ],
+        cartLeft: [
+          '         /',
+          '  _______/',
+          ' |_|_|_|_|',
+          ' /       \\',
+          ' O       O'
+        ],
+        chair: [
+          '   .---.',
+          '   |   |',
+          '   |___|',
+          '  [_____]',
+          '     |',
+          '   /-+-\\',
+          '  o  o  o'
+        ],
+        dinoRight: [
+          '           __',
+          '          / _)',
+          '   .-^^^-/ /',
+          '__/       /',
+          '<__.|_|-|_|'
+        ],
+        dinoLeft: [
+          '   __',
+          '  (_ \\',
+          '    \\ \\-^^^-.',
+          '     \\       \\__',
+          '     |_|-|_|.__>'
+        ],
+        piano: [
+          '   .__________.',
+          '  /          /|',
+          ' /__________/ |',
+          ' | || || || | |',
+          ' | ||_||_|| |/',
+          ' |          |',
+          ' ||        ||'
+        ],
+        cone: [
+          '      /\\',
+          '     /__\\',
+          '    [____]',
+          '     /  \\',
+          '    /====\\',
+          '   /      \\',
+          '  /========\\',
+          ' [__________]'
+        ],
+        plaque1842: [
+          '.---------------------------------------.',
+          '|       ON THIS SPOT IN 1842,           |',
+          '|          NOTHING HAPPENED.            |',
+          '`---------------------------------------\''
+        ],
+        billboard: [
+          '.-------------------------------------.',
+          '|  NEXT REST AREA: 400 MILES          |',
+          '|  (NO POTATOES)                      |',
+          '`-------------------------------------\'',
+          '     ||                         ||',
+          '     ||                         ||'
+        ],
+        elephantsCabinet: [
+          '.--------------------.',
+          '|  ELEPHANTS         |',
+          '|  (SEALED)      []  |',
+          '|--------------------|',
+          '|  [  ]              |',
+          '|--------------------|',
+          '|  [  ]              |',
+          '`--------------------\''
+        ],
+        signpostDown: [
+          '         ||',
+          '  .------++',
+          ' <  DOWN ||',
+          '  `------++------.',
+          '         || DOWN  >',
+          '  .------++------\'',
+          ' <  DOWN ||',
+          '  `------++------.',
+          '         || DOWN  >',
+          '         ||------\'',
+          '         ||',
+          '        _||_'
+        ],
+        gravestone: [
+          '      .-----------.',
+          '     /  HERE LIES  \\',
+          '    |   AN UNSAVED  |',
+          '    |     DRAFT     |',
+          '    |  (2019-2019)  |',
+          '    |_______________|'
+        ],
+        microwave: [
+          '+---------------------------+',
+          '| +-------------+ | [88:88] |',
+          '| |             | |  . . .  |',
+          '| |   _______   | |  . . .  |',
+          '| |  (_______)  | |  . . .  |',
+          '| +-------------+ |   [o]   |',
+          '+---------------------------+',
+          '   ===                 ==='
+        ],
+        hydrantHat: [
+          '        .--.',
+          '      _|____|_',
+          '       .----.',
+          '     _|______|_',
+          '    (_|  ()  |_)',
+          '      |      |',
+          '      |______|'
+        ],
+        soilSign: [
+          '.---------------------------.',
+          '|  DEPT. OF SOIL & GRAVEL   |',
+          '|       NO LOITERING        |',
+          '`---------------------------\'',
+          '             ||',
+          '             ||'
+        ],
+        buoySign: [
+          '        .-------------------.',
+          '        | CAUTION:          |',
+          '        | TECTONIC SHIFT    |',
+          '        | AHEAD             |',
+          '        `-------------------\'',
+          '                |   |',
+          '               /_____\\',
+          '     ~^~~^~~~~/_______\\~~~~^~~^~'
+        ],
+        yardSaleSign: [
+          '.---------------------------.',
+          '|  FREE DRYER LINT          |',
+          '|  INQUIRE WITHIN           |',
+          '`---------------------------\'',
+          '       ||           ||'
+        ],
+        cautionSign: [
+          '             /\\',
+          '            /!!\\',
+          '           /____\\',
+          ' .-------------------------.',
+          ' | SLIPPERY WHEN PERCEIVED |',
+          ' `-------------------------\''
+        ],
+        neonSign: [
+          '.---------------------------.',
+          '|  [ OPEN 24 HOURS ]        |',
+          '|  (CLOSED TUESDAYS)        |',
+          '`---------------------------\''
+        ],
+        tuberNotice: [
+          '.-----------------------------------.',
+          '|  NOTICE:                          |',
+          '|  DO NOT FEED THE                  |',
+          '|  SUB-TERRENE TUBER                |',
+          '`-----------------------------------\''
+        ],
+        roadWorkSign: [
+          '.-------------------------------.',
+          '|  ROAD WORK AHEAD              |',
+          '|  END OF UNIVERSE              |',
+          '`-------------------------------\'',
+          '   /  /                   \\  \\'
+        ],
+        motelSign: [
+          '.---------------------------.',
+          '|  [ ] VACANCY              |',
+          '|  [x] NO VACANCY           |',
+          '|  ASK ABOUT OUR SOUP       |',
+          '`---------------------------\'',
+          '             ||',
+          '             ||'
+        ],
+        brassBell: [
+          '            .--.',
+          '           /    \\',
+          '          /      \\',
+          '         /________\\',
+          '             ()',
+          '  .-----------------------.',
+          '  | RING FOR              |',
+          '  | ADMINISTRATIVE        |',
+          '  | ASSISTANCE            |',
+          '  `-----------------------\''
+        ],
+        subRight: [
+          '       __|__',
+          '   ___/  |  \\___',
+          '  (  o  o  o   _)>',
+          '   `-----------\''
+        ],
+        subLeft: [
+          '       __|__',
+          '   ___/  |  \\___',
+          ' <(_   o  o  o  )',
+          '   `-----------\''
+        ],
+        cowRight: [
+          '         (__)',
+          '         (oo)',
+          '  /-------\\/',
+          ' / |     ||',
+          '*  ||----||',
+          '   ^^    ^^'
+        ],
+        cowLeft: [
+          '  (__)',
+          '  (oo)',
+          '   \\/-------\\',
+          '   ||     | \\',
+          '   ||----||  *',
+          '   ^^    ^^'
+        ],
+        cactus: [
+          '    _    _',
+          '   | |  | |',
+          '   | |__| |  _',
+          '   |____  |_| |',
+          '        |  ___|',
+          '        | |',
+          '        |_|'
+        ],
+        snail: [
+          '    .----.   @   @',
+          '   / .--. \\   \\ /',
+          '  | | () | |  (o)',
+          '___\\ `---\' /__/  \\',
+          '-----------------\''
+        ]
+      };
+
+      const WHALE_FRAMES_RIGHT = [
+        [
+          '           .',
+          '           |',
+          '     _____:____     |"\\/"|',
+          '   ,\'          `.    \\  /',
+          '  /   O          \\___/  |',
+          ' |                      |',
+          '  \\____________________/',
+          ' ~^~^~^~^~^~^~^~^~^~^~^~^~'
+        ],
+        [
+          '          \\ /',
+          '           |',
+          '     _____:____',
+          '   ,\'          `.    ____',
+          '  /   O          \\__/  _ \\',
+          ' |                    /\\/|',
+          '  \\__________________/',
+          ' ^~^~^~^~^~^~^~^~^~^~^~^~^'
+        ],
+        [
+          '        .  \'  .',
+          '         \\ | /',
+          '     _____:____      .---.',
+          '   ,\'          `.   /  _  \\',
+          '  /   O          \\_/  / \\/',
+          ' |                   |',
+          '  \\__________________/',
+          ' ~^~^~^~^~^~^~^~^~^~^~^~^~'
+        ],
+        [
+          '        .     .',
+          '           :',
+          '     _____:____     |"\\/"|',
+          '   ,\'          `.    \\  /',
+          '  /   O          \\___/  |',
+          ' |                      |',
+          '  \\____________________/',
+          ' ^~^~^~^~^~^~^~^~^~^~^~^~^'
+        ]
+      ];
+
+      const WHALE_FRAMES_LEFT = [
+        [
+          '              .',
+          '              |',
+          '   |"\\/"|    ____:_____',
+          '    \\  /   ,\'          `.',
+          '    |  \\__/          O   \\',
+          '    |                     |',
+          '     \\___________________/',
+          '  ~^~^~^~^~^~^~^~^~^~^~^~^~'
+        ],
+        [
+          '             \\ /',
+          '              |',
+          '             ____:_____',
+          '     ____  ,\'          `.',
+          '    / _  \\/          O   \\',
+          '   |\\/\\                   |',
+          '     \\___________________/',
+          '  ^~^~^~^~^~^~^~^~^~^~^~^~^'
+        ],
+        [
+          '           .  \'  .',
+          '            \\ | /',
+          '    .---.    ____:_____',
+          '   /  _  \\ ,\'          `.',
+          '   \\/ \\  \\/          O   \\',
+          '       |                  |',
+          '       \\_________________/',
+          '  ~^~^~^~^~^~^~^~^~^~^~^~^~'
+        ],
+        [
+          '           .     .',
+          '              :',
+          '   |"\\/"|    ____:_____',
+          '    \\  /   ,\'          `.',
+          '    |  \\__/          O   \\',
+          '    |                     |',
+          '     \\___________________/',
+          '  ^~^~^~^~^~^~^~^~^~^~^~^~^'
+        ]
+      ];
+
+      const entities = [];
+      let nextSpawnAt = 2.2;
+      let nextSignAt = 8.0;
+
+      const PAD_X = 2;
+      const PAD_Y = 1;
+
+      function spriteDims(lines) {
+        return {
+          w: Math.max(...lines.map(s => s.length)),
+          h: lines.length
+        };
+      }
+
+      function entityBounds(e, atDt, padX = PAD_X, padY = PAD_Y) {
+        const dt = atDt || 0;
+        const x = e.x + (e.vx || 0) * dt;
+        const y = e.y + (e.vy || 0) * dt;
+        let rx = 0;
+        let ry = 0;
+        if (e.rotSpeed) {
+          const aspect = charW / 15 || 0.52;
+          const diag = Math.hypot(e.w * aspect, e.h);
+          rx = Math.max(0, (diag / aspect - e.w) * 0.5);
+          ry = Math.max(0, (diag - e.h) * 0.5);
+        }
+        return {
+          x1: x - padX - rx,
+          y1: y - padY - ry,
+          x2: x + e.w + padX + rx,
+          y2: y + e.h + padY + ry
+        };
+      }
+
+      function boxesOverlap(a, b) {
+        return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+      }
+
+      function findClearSpawn(w, h, vx, vy, makeCandidate, activeList) {
+        const list = (activeList || entities).filter(
+          other => other.y + other.h >= -6 && other.y <= bgRows + 6
+        );
+        for (let attempt = 0; attempt < 14; attempt++) {
+          const cand = makeCandidate();
+          const probe = { x: cand.x, y: cand.y, w, h, vx, vy };
+          let collides = false;
+          for (let i = 0; i < list.length && !collides; i++) {
+            const other = list[i];
+            for (let t = 0; t <= 4; t += 0.4) {
+              if (boxesOverlap(entityBounds(probe, t), entityBounds(other, t))) {
+                collides = true;
+                break;
+              }
+            }
+          }
+          if (!collides) return cand;
+        }
+        return null;
+      }
+
+      function flipSpriteY(lines, isSign) {
+        const flipped = lines.slice().reverse();
+        const mirrorChar = (ch) => {
+          if (ch === '/') return '\\';
+          if (ch === '\\') return '/';
+          if (ch === '^') return 'v';
+          if (ch === 'v') return '^';
+          if (ch === '`') return ',';
+          if (ch === ',') return '`';
+          if (!isSign) {
+            if (ch === '\'') return '.';
+            if (ch === '.') return '\'';
+          }
+          return ch;
+        };
+        return flipped.map((row) => {
+          let out = '';
+          for (let i = 0; i < row.length; i++) {
+            out += mirrorChar(row[i]);
+          }
+          return out;
+        });
+      }
+
+      const STROKE_RING = ['-', '\\', '|', '/'];
+      function rotateChar(ch, step) {
+        if (step === 0) return ch;
+        const normalized = ch === '_' ? '-' : ch;
+        const idx = STROKE_RING.indexOf(normalized);
+        if (idx === -1) return ch;
+        return STROKE_RING[(idx + step) % 4];
+      }
+
+      function applyDepthAnomalies(e, milesNow, weirdness, baseLabel) {
+        if (!e || milesNow < 1.0) return baseLabel;
+
+        let mutatedLabel = baseLabel;
+        const addTag = (tag) => {
+          if (!mutatedLabel.startsWith(tag)) {
+            mutatedLabel = tag + ' ' + mutatedLabel;
+          }
+        };
+
+        // 1. Upside-down spawning (ramps from 1.2 mi up to 38%)
+        if (e.kind !== 'flock' && milesNow >= 1.2) {
+          const flipProb = Math.min(0.38, ((milesNow - 1.2) / 14) * (0.65 + 0.35 * weirdness));
+          if (Math.random() < flipProb) {
+            if (e.kind === 'whale') {
+              e.frames = e.frames.map((frame) => flipSpriteY(frame, false));
+            } else if (e.sprite) {
+              e.sprite = flipSpriteY(e.sprite, !!e.isSign);
+            }
+            e.upsideDown = true;
+            addTag('inverted');
+          }
+        }
+
+        // 2. Continuous rotation (ramps from 1.8 mi up to 40%)
+        if (e.kind !== 'flock' && milesNow >= 1.8) {
+          const rotProb = Math.min(0.40, ((milesNow - 1.8) / 15) * (0.65 + 0.35 * weirdness));
+          if (Math.random() < rotProb) {
+            e.angle = Math.random() * Math.PI * 2;
+            e.rotSpeed = (Math.random() < 0.5 ? 1 : -1) * (0.35 + Math.random() * (0.65 + 0.55 * weirdness));
+            addTag('tumbling');
+          }
+        }
+
+        // 3. Irregular movement (ramps from 1.0 mi up to 75%)
+        const moveProb = Math.min(0.75, ((milesNow - 1.0) / 11) * (0.6 + 0.4 * weirdness));
+        if (Math.random() < moveProb) {
+          const patterns = ['sine_wave', 'zigzag', 'loop', 'stutter', 'reverse', 'diagonal'];
+          const pat = patterns[Math.floor(Math.random() * patterns.length)];
+          const isHoriz = Math.abs(e.vx || 0) >= Math.abs(e.vy || 0);
+
+          if (pat === 'sine_wave') {
+            e.motion = {
+              type: 'sine_wave',
+              isHoriz,
+              amp: isHoriz ? 4 + Math.random() * 6 : 7 + Math.random() * 8,
+              freq: 1.4 + Math.random() * 1.4,
+              phase: Math.random() * Math.PI * 2
+            };
+          } else if (pat === 'zigzag') {
+            e.motion = {
+              type: 'zigzag',
+              isHoriz,
+              period: 1.2 + Math.random() * 1.0,
+              speed: 10 + Math.random() * 10
+            };
+          } else if (pat === 'loop') {
+            e.motion = {
+              type: 'loop',
+              rad: 3.5 + Math.random() * 3.5,
+              omega: (Math.random() < 0.5 ? 1 : -1) * (2.0 + Math.random() * 1.6),
+              phase: Math.random() * Math.PI * 2
+            };
+          } else if (pat === 'stutter') {
+            e.motion = {
+              type: 'stutter',
+              period: 0.9 + Math.random() * 0.7
+            };
+          } else if (pat === 'reverse') {
+            const delay = isHoriz ? 2.0 + Math.random() * 2.5 : 5.0 + Math.random() * 3.0;
+            e.motion = {
+              type: 'reverse',
+              reverseAt: delay,
+              pauseFor: 0.45,
+              reversed: false
+            };
+          } else if (pat === 'diagonal') {
+            const driftSpeed = isHoriz
+              ? (Math.random() < 0.5 ? 1 : -1) * (2.5 + Math.random() * 4.0)
+              : (Math.random() < 0.5 ? 1 : -1) * (6 + Math.random() * 10);
+            if (isHoriz) {
+              e.vy = (e.vy || 0) + driftSpeed;
+            } else {
+              e.vx = (e.vx || 0) + driftSpeed;
+            }
+            e.motion = {
+              type: 'diagonal',
+              freq: 1.5 + Math.random() * 1.5
+            };
+          }
+          addTag('erratic');
+        }
+
+        return mutatedLabel;
+      }
+
+      function spawnAmbientEntity(nowSec, milesNow, weirdness) {
+        const idxBefore = entities.length;
+        const label = spawnBaseEntity(nowSec, milesNow, weirdness);
+        if (!label || entities.length <= idxBefore) return null;
+        return applyDepthAnomalies(entities[entities.length - 1], milesNow, weirdness, label);
+      }
+
+      function spawnBaseEntity(nowSec, milesNow, weirdness) {
+        const horizPicks = [
+          'train',
+          'boat',
+          'whale',
+          'civic',
+          'birds',
+          'duck',
+          'cart',
+          'cow',
+          'snail',
+          'ufo',
+          'dino',
+          'sub',
+          'train',
+          'boat',
+          'whale'
+        ];
+        const vertObjPicks = [
+          'microwave',
+          'hydrantHat',
+          'cone',
+          'mountain',
+          'balloon',
+          'house',
+          'chair',
+          'cactus',
+          'piano'
+        ];
+        const signPicks = [
+          'plaque1842',
+          'billboard',
+          'elephantsCabinet',
+          'signpostDown',
+          'gravestone',
+          'soilSign',
+          'buoySign',
+          'yardSaleSign',
+          'cautionSign',
+          'neonSign',
+          'tuberNotice',
+          'roadWorkSign',
+          'motelSign',
+          'brassBell'
+        ];
+
+        const visibleSigns = entities.filter(
+          e => e.isSign && e.y + e.h >= -8 && e.y <= bgRows + 8
+        ).length;
+        const canSign = nowSec >= nextSignAt && visibleSigns < 2 && Math.random() < 0.18;
+
+        let kind;
+        let isSign = false;
+        if (canSign) {
+          kind = signPicks[Math.floor(Math.random() * signPicks.length)];
+          isSign = true;
+        } else {
+          const pool = Math.random() < 0.62 ? horizPicks : vertObjPicks;
+          kind = pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        if (kind === 'duck' || kind === 'cart' || kind === 'dino' || kind === 'sub' || kind === 'cow') {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          const map = {
+            duck: [SPRITES.duckRight, SPRITES.duckLeft, 'rubber duck', 20, 8, 0.5],
+            cart: [SPRITES.cartRight, SPRITES.cartLeft, 'loose shopping cart', 28, 10, 0],
+            dino: [SPRITES.dinoRight, SPRITES.dinoLeft, 'subterranean dinosaur', 24, 9, 0.3],
+            sub: [SPRITES.subRight, SPRITES.subLeft, 'starch submarine', 20, 8, 0.4],
+            cow: [SPRITES.cowRight, SPRITES.cowLeft, 'unbothered cow', 16, 7, 0.4]
+          };
+          const [spR, spL, label, speedBase, speedVar, bob] = map[kind];
+          const sprite = dir > 0 ? spR : spL;
+          const { w, h } = spriteDims(sprite);
+          const vx = dir * (speedBase + Math.random() * speedVar);
+          const pos = findClearSpawn(w, h, vx, 0, () => ({
+            x: dir > 0 ? -w - 2 : bgCols + 2,
+            y: 3 + Math.random() * Math.max(6, bgRows - h - 6)
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy: 0,
+            bob,
+            phase: Math.random() * 6,
+            born: nowSec,
+            life: 32
+          });
+          return label;
+        }
+
+        if (kind === 'snail') {
+          const sprite = SPRITES.snail;
+          const { w, h } = spriteDims(sprite);
+          const vx = 8.5 + Math.random() * 3.5;
+          const pos = findClearSpawn(w, h, vx, 0, () => ({
+            x: -w - 2,
+            y: 4 + Math.random() * Math.max(6, bgRows - h - 6)
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy: 0,
+            born: nowSec,
+            life: 60
+          });
+          return 'abyssal snail';
+        }
+
+        if (isSign || kind === 'chair' || kind === 'cone' || kind === 'cactus' || kind === 'microwave' || kind === 'hydrantHat') {
+          const map = {
+            chair: [SPRITES.chair, 'unclaimed office chair', -1.1],
+            cone: [SPRITES.cone, 'cone wearing a cone', -1.15],
+            cactus: [SPRITES.cactus, 'deep cactus', -1.0],
+            microwave: [SPRITES.microwave, 'microwave (88:88)', -1.05],
+            hydrantHat: [SPRITES.hydrantHat, 'hydrant in bowler hat', -1.1],
+            plaque1842: [SPRITES.plaque1842, 'historical marker (1842)', -0.95],
+            billboard: [SPRITES.billboard, 'rest area 400 mi', -0.9],
+            elephantsCabinet: [SPRITES.elephantsCabinet, 'sealed cabinet', -1.0],
+            signpostDown: [SPRITES.signpostDown, 'all signs point down', -1.0],
+            gravestone: [SPRITES.gravestone, 'unsaved draft', -0.95],
+            soilSign: [SPRITES.soilSign, 'dept. of soil & gravel', -0.95],
+            buoySign: [SPRITES.buoySign, 'tectonic shift ahead', -0.9],
+            yardSaleSign: [SPRITES.yardSaleSign, 'free dryer lint', -0.95],
+            cautionSign: [SPRITES.cautionSign, 'slippery when perceived', -0.95],
+            neonSign: [SPRITES.neonSign, 'closed tuesdays', -0.9],
+            tuberNotice: [SPRITES.tuberNotice, 'do not feed tuber', -0.95],
+            roadWorkSign: [SPRITES.roadWorkSign, 'end of universe', -0.9],
+            motelSign: [SPRITES.motelSign, 'ask about our soup', -0.9],
+            brassBell: [SPRITES.brassBell, 'administrative assistance', -0.95]
+          };
+          const [sprite, label, baseVy] = map[kind];
+          const { w, h } = spriteDims(sprite);
+          const vx = 0;
+          const vy = baseVy - Math.random() * 0.35;
+          const pos = findClearSpawn(w, h, vx, vy, () => ({
+            x: 4 + Math.random() * Math.max(8, bgCols - w - 8),
+            y: bgRows + 1
+          }));
+          if (!pos) return null;
+          if (isSign) {
+            nextSignAt = nowSec + 11 + (1 - weirdness) * 10;
+          }
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            isSign,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy,
+            sway: isSign ? 0.35 : 0.7,
+            phase: Math.random() * 6,
+            born: nowSec,
+            life: 120
+          });
+          return label;
+        }
+
+        if (kind === 'piano') {
+          const sprite = SPRITES.piano;
+          const { w, h } = spriteDims(sprite);
+          const vx = (Math.random() - 0.5) * 1.0;
+          const vy = 3.8 + Math.random() * 1.5;
+          const pos = findClearSpawn(w, h, vx, vy, () => ({
+            x: 4 + Math.random() * Math.max(8, bgCols - w - 8),
+            y: -h - 1
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy,
+            born: nowSec,
+            life: 60
+          });
+          return 'falling piano';
+        }
+
+        if (kind === 'boat') {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          const sprite = SPRITES.boat;
+          const { w, h } = spriteDims(sprite);
+          const vx = dir * (18 + Math.random() * 8);
+          const pos = findClearSpawn(w, h, vx, 0, () => ({
+            x: dir > 0 ? -w - 2 : bgCols + 2,
+            y: 4 + Math.random() * Math.max(6, bgRows - h - 6)
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'boat',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy: 0,
+            phase: Math.random() * 6,
+            born: nowSec,
+            life: 36
+          });
+          return 'boat sighting';
+        }
+
+        if (kind === 'mountain') {
+          const sprite = SPRITES.mountain;
+          const { w, h } = spriteDims(sprite);
+          const vy = -(0.9 + Math.random() * 0.4);
+          const pos = findClearSpawn(w, h, 0, vy, () => ({
+            x: Math.max(2, Math.floor(Math.random() * Math.max(4, bgCols - w - 4))),
+            y: bgRows + 1
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx: 0,
+            vy,
+            born: nowSec,
+            life: 120
+          });
+          return 'subterranean mountain';
+        }
+
+        if (kind === 'whale') {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          const frames = dir > 0 ? WHALE_FRAMES_RIGHT : WHALE_FRAMES_LEFT;
+          const { w, h } = spriteDims(frames[0]);
+          const vx = dir * (19 + Math.random() * 8);
+          const pos = findClearSpawn(w, h, vx, 0, () => ({
+            x: dir > 0 ? -w - 2 : bgCols + 2,
+            y: 3 + Math.random() * Math.max(6, bgRows - h - 6)
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'whale',
+            frames,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy: 0,
+            phase: Math.random() * 6,
+            born: nowSec,
+            life: 36
+          });
+          return 'abyssal whale';
+        }
+
+        if (kind === 'balloon') {
+          const sprite = SPRITES.balloon;
+          const { w, h } = spriteDims(sprite);
+          const vx = (Math.random() - 0.5) * 1.6;
+          const vy = -(1.2 + Math.random() * 0.5);
+          const pos = findClearSpawn(w, h, vx, vy, () => ({
+            x: 4 + Math.random() * Math.max(8, bgCols - w - 8),
+            y: bgRows + 1
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy,
+            sway: 1.5,
+            phase: Math.random() * 6,
+            born: nowSec,
+            life: 120
+          });
+          return 'balloon ascending';
+        }
+
+        if (kind === 'train') {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          const sprite = dir > 0 ? SPRITES.trainRight : SPRITES.trainLeft;
+          const { w, h } = spriteDims(sprite);
+          const vx = dir * (32 + Math.random() * 12);
+          const pos = findClearSpawn(w, h, vx, 0, () => ({
+            x: dir > 0 ? -w - 2 : bgCols + 2,
+            y: Math.max(3, Math.floor(Math.random() * Math.max(4, bgRows - h - 4)))
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy: 0,
+            born: nowSec,
+            life: 26
+          });
+          return 'local train';
+        }
+
+        if (kind === 'ufo') {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          const sprite = SPRITES.ufo;
+          const { w, h } = spriteDims(sprite);
+          const vx = dir * (28 + Math.random() * 11);
+          const vy = (Math.random() - 0.5) * 2.0;
+          const pos = findClearSpawn(w, h, vx, vy, () => ({
+            x: dir > 0 ? -w - 2 : bgCols + 2,
+            y: 3 + Math.random() * Math.max(6, bgRows - h - 6)
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'ufo',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy,
+            phase: Math.random() * 6,
+            born: nowSec,
+            life: 26
+          });
+          return 'unidentified saucer';
+        }
+
+        if (kind === 'house') {
+          const sprite = SPRITES.house;
+          const { w, h } = spriteDims(sprite);
+          const vx = (Math.random() - 0.5) * 1.0;
+          const vy = -(0.9 + Math.random() * 0.4);
+          const pos = findClearSpawn(w, h, vx, vy, () => ({
+            x: 4 + Math.random() * Math.max(8, bgCols - w - 8),
+            y: bgRows + 1
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy,
+            born: nowSec,
+            life: 120
+          });
+          return 'detached house';
+        }
+
+        if (kind === 'civic') {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          const sprite = dir > 0 ? SPRITES.civicRight : SPRITES.civicLeft;
+          const { w, h } = spriteDims(sprite);
+          const vx = dir * (38 + Math.random() * 12);
+          const pos = findClearSpawn(w, h, vx, 0, () => ({
+            x: dir > 0 ? -w - 2 : bgCols + 2,
+            y: Math.max(3, Math.floor(Math.random() * Math.max(4, bgRows - h - 4)))
+          }));
+          if (!pos) return null;
+          entities.push({
+            kind: 'sprite',
+            sprite,
+            w,
+            h,
+            x: pos.x,
+            y: pos.y,
+            vx,
+            vy: 0,
+            born: nowSec,
+            life: 22
+          });
+          return '2009 civic passing';
+        }
+
+        // Cohesive flock of 4-5 ASCII birds
+        const count = 4 + Math.floor(Math.random() * 2);
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const invertedProb = milesNow >= 1.8 ? Math.min(0.45, ((milesNow - 1.8) / 10) * (0.65 + 0.35 * weirdness)) : 0;
+        const inverted = Math.random() < invertedProb;
+        const birds = [];
+        for (let i = 0; i < count; i++) {
+          birds.push({
+            dx: i * 6,
+            dy: (i % 2 === 0 ? -i * 0.8 : i * 0.8) + 2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+        const flockW = count * 6 + 4;
+        const flockH = 7;
+        const vx = dir * (30 + Math.random() * 10);
+        const pos = findClearSpawn(flockW, flockH, vx, 0, () => ({
+          x: dir > 0 ? -flockW - 2 : bgCols + 2,
+          y: 3 + Math.random() * Math.max(6, bgRows - flockH - 5)
+        }));
+        if (!pos) return null;
+        entities.push({
+          kind: 'flock',
+          birds,
+          w: flockW,
+          h: flockH,
+          x: pos.x,
+          y: pos.y,
+          vx,
+          vy: 0,
+          inverted,
+          born: nowSec,
+          life: 24
+        });
+        return 'flock passing';
+      }
+
+      function stampString(grid, x, y, str) {
+        const row = Math.round(y);
+        if (row < 0 || row >= bgRows) return;
+        const col0 = Math.round(x);
+        for (let i = 0; i < str.length; i++) {
+          const c = col0 + i;
+          if (c >= 0 && c < bgCols && str[i] !== ' ') {
+            grid[row][c] = str[i];
+          }
+        }
+      }
+
+      function stampSprite(grid, x, y, lines) {
+        for (let r = 0; r < lines.length; r++) {
+          stampString(grid, x, y + r, lines[r]);
+        }
+      }
+
+      function stampRotatedSprite(grid, x, y, lines, angle) {
+        const h = lines.length;
+        let w = 0;
+        for (let r = 0; r < h; r++) {
+          if (lines[r].length > w) w = lines[r].length;
+        }
+        if (w === 0 || h === 0) return;
+
+        const aspect = charW / 15 || 0.52;
+        const cx = (w - 1) * 0.5;
+        const cy = (h - 1) * 0.5;
+        const centerX = x + cx;
+        const centerY = y + cy;
+
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const step = ((Math.round(angle / (Math.PI / 4)) % 4) + 4) % 4;
+
+        const pxHalf = cx * aspect;
+        const pyHalf = cy;
+        const outHalfW = Math.ceil((Math.abs(pxHalf * cosA) + Math.abs(pyHalf * sinA)) / aspect) + 1;
+        const outHalfH = Math.ceil(Math.abs(pxHalf * sinA) + Math.abs(pyHalf * cosA)) + 1;
+
+        for (let dy = -outHalfH; dy <= outHalfH; dy++) {
+          const row = Math.round(centerY + dy);
+          if (row < 0 || row >= bgRows) continue;
+          for (let dx = -outHalfW; dx <= outHalfW; dx++) {
+            const col = Math.round(centerX + dx);
+            if (col < 0 || col >= bgCols) continue;
+
+            const px = dx * aspect;
+            const py = dy;
+            const sx = Math.round((px * cosA + py * sinA) / aspect + cx);
+            const sy = Math.round(-px * sinA + py * cosA + cy);
+            if (sy < 0 || sy >= h) continue;
+            const line = lines[sy];
+            if (sx < 0 || sx >= line.length) continue;
+            const ch = line[sx];
+            if (ch !== ' ') {
+              grid[row][col] = rotateChar(ch, step);
+            }
+          }
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 3. 3D Parametric Potato Mesh & Anomalies
+      // ------------------------------------------------------------------
+      const EYES = [
+        [0.62, 0.42, 0.66],
+        [-0.55, 0.58, 0.60],
+        [0.18, -0.62, 0.76],
+        [-0.78, -0.25, 0.57],
+        [0.72, -0.35, -0.59],
+        [-0.28, 0.48, -0.83],
+        [0.12, -0.78, -0.61]
+      ].map(([x, y, z]) => {
+        const len = Math.hypot(x, y, z);
+        return [x / len, y / len, z / len];
+      });
+
+      function surfacePoint(theta, phi) {
+        const st = Math.sin(theta);
+        const ct = Math.cos(theta);
+        const sp = Math.sin(phi);
+        const cp = Math.cos(phi);
+
+        const ux = st * cp;
+        const uy = ct;
+        const uz = st * sp;
+
+        let rMod = 1.0
+          + 0.085 * Math.sin(2.0 * theta + 0.4) * Math.cos(phi - 0.3)
+          + 0.055 * Math.sin(3.0 * phi + 1.1) * st
+          + 0.045 * Math.cos(2.0 * phi - 0.8) * (1.0 - ct * ct)
+          + 0.03 * Math.sin(4.0 * theta - 2.0 * phi);
+
+        let eyeDepth = 0;
+        for (let i = 0; i < EYES.length; i++) {
+          const e = EYES[i];
+          const dot = ux * e[0] + uy * e[1] + uz * e[2];
+          if (dot > 0.91) {
+            const d = (dot - 0.91) / 0.09;
+            const pit = d * d * (3 - 2 * d);
+            if (pit > eyeDepth) eyeDepth = pit;
+          }
+        }
+        rMod -= 0.09 * eyeDepth;
+
+        const taper = 1.0 + 0.14 * ux;
+        const bendY = 0.14 * Math.sin(ux * 1.5);
+        return [1.68 * rMod * taper * ux, 0.94 * rMod * uy + bendY, 1.06 * rMod * uz, eyeDepth];
+      }
+
+      const U_STEPS = 160;
+      const V_STEPS = 240;
+      const EPS = 0.004;
+      const verts = [];
+
+      for (let iu = 0; iu <= U_STEPS; iu++) {
+        const theta = 0.02 + (Math.PI - 0.04) * (iu / U_STEPS);
+        for (let iv = 0; iv < V_STEPS; iv++) {
+          const phi = (2 * Math.PI * iv) / V_STEPS;
+          const p = surfacePoint(theta, phi);
+          const pt = surfacePoint(theta + EPS, phi);
+          const pp = surfacePoint(theta, phi + EPS);
+
+          const dtx = pt[0] - p[0], dty = pt[1] - p[1], dtz = pt[2] - p[2];
+          const dpx = pp[0] - p[0], dpy = pp[1] - p[1], dpz = pp[2] - p[2];
+
+          let nx = dpy * dtz - dpz * dty;
+          let ny = dpz * dtx - dpx * dtz;
+          let nz = dpx * dty - dpy * dtx;
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          nx /= nLen;
+          ny /= nLen;
+          nz /= nLen;
+
+          if (nx * p[0] + ny * p[1] + nz * p[2] < 0) {
+            nx = -nx;
+            ny = -ny;
+            nz = -nz;
+          }
+
+          verts.push(p[0], p[1], p[2], nx, ny, nz, p[3]);
+        }
+      }
+
+      // Center bounding box at (0, 0, 0) so the asymmetric tuber rotates dead-center
+      let minX = Infinity, maxX = -Infinity;
+      let minY = Infinity, maxY = -Infinity;
+      let minZ = Infinity, maxZ = -Infinity;
+      for (let i = 0; i < verts.length; i += 7) {
+        if (verts[i] < minX) minX = verts[i];
+        if (verts[i] > maxX) maxX = verts[i];
+        if (verts[i + 1] < minY) minY = verts[i + 1];
+        if (verts[i + 1] > maxY) maxY = verts[i + 1];
+        if (verts[i + 2] < minZ) minZ = verts[i + 2];
+        if (verts[i + 2] > maxZ) maxZ = verts[i + 2];
+      }
+      const midX = (minX + maxX) * 0.5;
+      const midY = (minY + maxY) * 0.5;
+      const midZ = (minZ + maxZ) * 0.5;
+      for (let i = 0; i < verts.length; i += 7) {
+        verts[i] -= midX;
+        verts[i + 1] -= midY;
+        verts[i + 2] -= midZ;
+      }
+
+      const lx0 = -0.45, ly0 = 0.55, lz0 = 0.7;
+      const lLen = Math.hypot(lx0, ly0, lz0);
+      const lx = lx0 / lLen, ly = ly0 / lLen, lz = lz0 / lLen;
+      const hx0 = lx, hy0 = ly, hz0 = lz + 1;
+      const hLen = Math.hypot(hx0, hy0, hz0);
+      const hx = hx0 / hLen, hy = hy0 / hLen, hz = hz0 / hLen;
+
+      const zBuf = new Float32Array(COLS * ROWS);
+      const charBuf = new Uint16Array(COLS * ROWS);
+
+      const STRATA = [
+        [100.0, 'there is no bottom'],
+        [50.0, 'still potato'],
+        [25.0, 'deep starch'],
+        [12.0, 'lake superior drainage'],
+        [6.0, 'check left shoe'],
+        [3.0, 'sub-terrene'],
+        [1.5, 'damp clay'],
+        [0.5, 'topsoil'],
+        [0.05, 'scroll to descend'],
+        [0.0, 'surface']
+      ];
+
+      let basePx = 0;
+      let trackHeight = 80000;
+      let miles = 0;
+      let totalPx = 0;
+      let visualPx = 0;
+      let lastTotalPx = 0;
+      let lastFxVisualPx = 0;
+      let scrollSpawnAccum = 0;
+      let scrollVelocity = 0;
+      let angleY = 0.4;
+      let elapsed = 0;
+      let currentWeirdRatio = 0.12;
+
+      const ANOMALY_TYPES = [
+        ['clockwise', 'clockwise drift', 3.6],
+        ['sprout', 'sprouting', 4.4],
+        ['binary', 'binary starch', 3.4],
+        ['blocks', 'quantized tuber', 3.8],
+        ['eyes_open', 'do not make eye contact', 4.0],
+        ['echo', 'double vision', 3.8]
+      ];
+      let activeAnomaly = null;
+      let nextAnomalyCheck = 4.5;
+      let lastAmbientLabel = '';
+      let ambientLabelUntil = 0;
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let spinning = !reduceMotion;
+
+      function syncButton() {
+        toggleBtn.textContent = spinning ? 'Pause' : 'Rotate';
+        toggleBtn.setAttribute('aria-pressed', String(!spinning));
+      }
+      syncButton();
+
+      function updateDepth() {
+        const y = window.scrollY;
+        const prevTotalPx = totalPx;
+        totalPx = basePx + y;
+        scrollSpawnAccum += Math.max(0, totalPx - prevTotalPx);
+        miles = totalPx / PX_PER_MILE;
+        milesEl.textContent = miles.toFixed(3) + ' mi';
+
+        for (let i = 0; i < STRATA.length; i++) {
+          if (miles >= STRATA[i][0]) {
+            if (noteEl.textContent !== STRATA[i][1]) {
+              noteEl.textContent = STRATA[i][1];
+            }
+            break;
+          }
+        }
+
+        if (y + window.innerHeight > trackHeight - 20000) {
+          trackHeight += 60000;
+          trackEl.style.height = trackHeight + 'px';
+        }
+
+        if (y > 400000) {
+          basePx += 300000;
+          totalPx = basePx + (y - 300000);
+          lastTotalPx = totalPx;
+          window.scrollTo({ top: y - 300000, behavior: 'auto' });
+        }
+      }
+
+      function renderWfcBackground() {
+        const rowScroll = Math.floor(visualPx / 280);
+        if (!bgDirty && rowScroll === lastRowScroll) return;
+        lastRowScroll = rowScroll;
+        bgDirty = false;
+
+        let out = '';
+        let ratioSum = 0;
+        for (let r = 0; r < bgRows; r++) {
+          const globalRow = rowScroll + r;
+          const chunkIdx = Math.floor(globalRow / CHUNK_ROWS);
+          const localRow = ((globalRow % CHUNK_ROWS) + CHUNK_ROWS) % CHUNK_ROWS;
+          const chunk = getChunk(chunkIdx, chunkIdx * ((CHUNK_ROWS * 280) / PX_PER_MILE));
+          ratioSum += chunk.weirdRatio;
+          const src = chunk.lines[localRow];
+          const xOff = ((chunkIdx * 17) % CHUNK_COLS + CHUNK_COLS) % CHUNK_COLS;
+          let line = '';
+          while (line.length < bgCols) {
+            line += src.slice(xOff) + src.slice(0, xOff);
+          }
+          out += line.slice(0, bgCols);
+          if (r < bgRows - 1) out += '\n';
+        }
+        currentWeirdRatio = ratioSum / Math.max(1, bgRows);
+        bgEl.textContent = out;
+      }
+
+      function renderFxLayer(nowSec, dt) {
+        const grid = new Array(bgRows);
+        for (let r = 0; r < bgRows; r++) grid[r] = new Array(bgCols).fill(' ');
+
+        const vertBuffer = Math.max(bgRows * 2, 100);
+        const deltaRows = (visualPx - lastFxVisualPx) / 260;
+        lastFxVisualPx = visualPx;
+        for (let i = entities.length - 1; i >= 0; i--) {
+          const e = entities[i];
+          e.y -= deltaRows;
+          if (e.y < -e.h - vertBuffer || e.y > bgRows + vertBuffer) {
+            entities.splice(i, 1);
+          }
+        }
+
+        if (spinning) {
+          const depthProgress = 1 - Math.exp(-miles / 6);
+          const wfcBoost = Math.max(0, (currentWeirdRatio - 0.18) / 0.6);
+          const weirdness = Math.min(1, 0.78 * depthProgress + 0.22 * wfcBoost);
+          const maxEntities = Math.round(1 + 9 * weirdness);
+          const visibleCount = entities.filter(e => e.y + e.h >= -8 && e.y <= bgRows + 8).length;
+
+          const scrollThreshold = bgRows * (110 - 75 * weirdness);
+          const scrollDue = scrollSpawnAccum >= scrollThreshold;
+          if ((nowSec >= nextSpawnAt || scrollDue) && visibleCount < maxEntities && entities.length < 40) {
+            const label = spawnAmbientEntity(nowSec, miles, weirdness);
+            if (scrollDue) scrollSpawnAccum = 0;
+            if (label) {
+              lastAmbientLabel = label;
+              ambientLabelUntil = nowSec + 3.4;
+              const minGap = 0.45 + Math.pow(1 - weirdness, 1.6) * 5.0;
+              const randGap = Math.random() * (0.8 + Math.pow(1 - weirdness, 1.6) * 4.5);
+              nextSpawnAt = nowSec + minGap + randGap;
+            } else {
+              nextSpawnAt = nowSec + 0.7;
+            }
+          }
+
+          // Advance and prune entities
+          for (let i = entities.length - 1; i >= 0; i--) {
+            const e = entities[i];
+            const age = nowSec - e.born;
+            if (age > e.life || e.x < -e.w - 16 || e.x > bgCols + 16 || e.y < -e.h - vertBuffer || e.y > bgRows + vertBuffer) {
+              entities.splice(i, 1);
+              continue;
+            }
+
+            let stepVx = e.vx || 0;
+            let stepVy = e.vy || 0;
+
+            if (e.motion) {
+              const m = e.motion;
+              if (m.type === 'sine_wave') {
+                const waveVel = Math.cos(age * m.freq + m.phase) * m.amp * m.freq;
+                if (m.isHoriz) stepVy += waveVel;
+                else stepVx += waveVel;
+              } else if (m.type === 'zigzag') {
+                const tri = ((age % m.period) / m.period) < 0.5 ? 1 : -1;
+                if (m.isHoriz) stepVy += tri * m.speed;
+                else stepVx += tri * m.speed;
+              } else if (m.type === 'loop') {
+                stepVx += m.rad * m.omega * Math.cos(age * m.omega + m.phase);
+                stepVy += m.rad * m.omega * Math.sin(age * m.omega + m.phase);
+              } else if (m.type === 'stutter') {
+                const phase = (age % m.period) / m.period;
+                const mult = phase < 0.45 ? 0 : 2.3;
+                stepVx *= mult;
+                stepVy *= mult;
+              } else if (m.type === 'reverse') {
+                if (!m.reversed && age >= m.reverseAt) {
+                  if (age < m.reverseAt + m.pauseFor) {
+                    stepVx = 0;
+                    stepVy = 0;
+                  } else {
+                    m.reversed = true;
+                    e.vx = -(e.vx || 0);
+                    e.vy = -(e.vy || 0);
+                    stepVx = e.vx;
+                    stepVy = e.vy;
+                  }
+                }
+              } else if (m.type === 'diagonal') {
+                const pulse = 0.75 + 0.5 * Math.sin(age * m.freq);
+                stepVx *= pulse;
+                stepVy *= pulse;
+              }
+            }
+
+            e.x += stepVx * dt;
+            e.y += stepVy * dt;
+            if (e.rotSpeed) {
+              e.angle = (e.angle || 0) + e.rotSpeed * dt;
+            }
+          }
+
+          // Runtime collision avoidance & overlap separation between active assets
+          for (let i = 0; i < entities.length; i++) {
+            for (let j = i + 1; j < entities.length; j++) {
+              const a = entities[i];
+              const b = entities[j];
+              const curA = entityBounds(a, 0, 2, 1);
+              const curB = entityBounds(b, 0, 2, 1);
+              const futureOverlap = boxesOverlap(entityBounds(a, 0.5, 2, 1), entityBounds(b, 0.5, 2, 1));
+              if (boxesOverlap(curA, curB)) {
+                const ox = Math.min(curA.x2, curB.x2) - Math.max(curA.x1, curB.x1);
+                const oy = Math.min(curA.y2, curB.y2) - Math.max(curA.y1, curB.y1);
+                const cxA = a.x + a.w * 0.5;
+                const cxB = b.x + b.w * 0.5;
+                const cyA = a.y + a.h * 0.5;
+                const cyB = b.y + b.h * 0.5;
+                if (oy <= ox) {
+                  const push = (oy + 0.5) * 0.5;
+                  if (cyA <= cyB) { a.y -= push; b.y += push; }
+                  else { a.y += push; b.y -= push; }
+                } else {
+                  const push = (ox + 0.5) * 0.5;
+                  if (cxA <= cxB) { a.x -= push; b.x += push; }
+                  else { a.x += push; b.x -= push; }
+                }
+              } else if (futureOverlap) {
+                const cyA = a.y + a.h * 0.5;
+                const cyB = b.y + b.h * 0.5;
+                const cxA = a.x + a.w * 0.5;
+                const cxB = b.x + b.w * 0.5;
+                if (Math.abs(a.vx || 0) >= Math.abs(a.vy || 0)) {
+                  const nudge = 3.5 * dt;
+                  if (cyA <= cyB) { a.y -= nudge; b.y += nudge; }
+                  else { a.y += nudge; b.y -= nudge; }
+                } else {
+                  const nudge = 3.5 * dt;
+                  if (cxA <= cxB) { a.x -= nudge; b.x += nudge; }
+                  else { a.x += nudge; b.x -= nudge; }
+                }
+              }
+            }
+          }
+
+          // Render entities
+          for (let i = 0; i < entities.length; i++) {
+            const e = entities[i];
+            const age = nowSec - e.born;
+            const drawRotatedOrFlat = (drawX, drawY, lines) => {
+              if (e.rotSpeed || e.angle) {
+                stampRotatedSprite(grid, drawX, drawY, lines, e.angle || 0);
+              } else {
+                stampSprite(grid, drawX, drawY, lines);
+              }
+            };
+
+            if (e.kind === 'flock') {
+              for (let k = 0; k < e.birds.length; k++) {
+                const b = e.birds[k];
+                const yOff = Math.sin(age * 4.5 + b.phase) * 1.1;
+                const wing = Math.sin(age * 8 + b.phase) > 0;
+                const sprite = e.inverted
+                  ? (wing ? 'v___v' : ' \\_/ ')
+                  : (wing ? ' /^^\\ ' : ' ~v~ ');
+                stampString(grid, e.x + b.dx, e.y + b.dy + yOff, sprite);
+              }
+            } else if (e.kind === 'whale') {
+              const frame = e.frames[Math.floor(age * 3.5) % e.frames.length];
+              const bob = Math.sin(age * 1.8 + e.phase) * 0.55;
+              drawRotatedOrFlat(e.x, e.y + bob, frame);
+            } else if (e.kind === 'boat') {
+              const bob = Math.sin(age * 2.1 + e.phase) * 0.55;
+              drawRotatedOrFlat(e.x, e.y + bob, e.sprite);
+            } else if (e.kind === 'ufo') {
+              const beamOn = Math.sin(age * 7) > -0.3;
+              const lines = beamOn
+                ? e.sprite
+                : (e.upsideDown ? e.sprite.slice(2) : e.sprite.slice(0, 4));
+              drawRotatedOrFlat(e.x, e.y, lines);
+            } else if (e.kind === 'sprite') {
+              const swayX = e.sway ? Math.sin(age * 1.3 + e.phase) * e.sway : 0;
+              const bobY = e.bob ? Math.sin(age * 1.9 + e.phase) * e.bob : 0;
+              drawRotatedOrFlat(e.x + swayX, e.y + bobY, e.sprite);
+            }
+          }
+        } else if (entities.length === 0) {
+          // Static distant mountain when reduced-motion starts paused
+          const m = SPRITES.mountain;
+          stampSprite(grid, Math.max(4, Math.floor(bgCols * 0.72)), Math.max(4, bgRows - m.length - 4), m);
+        } else {
+          for (let i = 0; i < entities.length; i++) {
+            const e = entities[i];
+            if (e.kind === 'flock') {
+              for (let k = 0; k < e.birds.length; k++) {
+                const b = e.birds[k];
+                stampString(grid, e.x + b.dx, e.y + b.dy, e.inverted ? ' \\_/ ' : ' ~v~ ');
+              }
+            } else if (e.kind === 'whale') {
+              if (e.rotSpeed || e.angle) {
+                stampRotatedSprite(grid, e.x, e.y, e.frames[0], e.angle || 0);
+              } else {
+                stampSprite(grid, e.x, e.y, e.frames[0]);
+              }
+            } else if (e.sprite) {
+              if (e.rotSpeed || e.angle) {
+                stampRotatedSprite(grid, e.x, e.y, e.sprite, e.angle || 0);
+              } else {
+                stampSprite(grid, e.x, e.y, e.sprite);
+              }
+            }
+          }
+        }
+
+        let fxOut = '';
+        for (let r = 0; r < bgRows; r++) {
+          fxOut += grid[r].join('');
+          if (r < bgRows - 1) fxOut += '\n';
+        }
+        fxEl.textContent = fxOut;
+      }
+
+      function renderPotato(nowSec) {
+        zBuf.fill(-1e9);
+        charBuf.fill(32);
+
+        const aType = activeAnomaly && nowSec < activeAnomaly.endsAt ? activeAnomaly.type : null;
+        const ramp = aType === 'binary'
+          ? RAMP_BINARY
+          : aType === 'blocks'
+            ? RAMP_BLOCKS
+            : RAMP_DEFAULT;
+
+        const ay = angleY - miles * 0.15;
+        const ax = 0.28 + 0.08 * Math.sin(elapsed * 0.35);
+        const az = 0.14 * Math.cos(elapsed * 0.22);
+
+        const cy = Math.cos(ay), sy = Math.sin(ay);
+        const cx = Math.cos(ax), sx = Math.sin(ax);
+        const cz = Math.cos(az), sz = Math.sin(az);
+
+        const zOff = 5.5;
+        const scaleX = 72.0;
+        const stretch = 1 + Math.min(0.18, Math.abs(scrollVelocity) * 0.00018);
+        const scaleY = 37.0 * stretch;
+
+        const projectPass = (ox, oy, dimFactor) => {
+          for (let i = 0; i < verts.length; i += 7) {
+            let vx = verts[i];
+            let vy = verts[i + 1];
+            let vz = verts[i + 2];
+            const nx0 = verts[i + 3];
+            const ny0 = verts[i + 4];
+            const nz0 = verts[i + 5];
+            const eye = verts[i + 6];
+
+            if (aType === 'sprout') {
+              const bump = 1 + 0.14 * Math.sin(vx * 5.2 + elapsed * 3) * Math.cos(vy * 5.2 - elapsed * 2);
+              vx *= bump;
+              vy *= bump;
+              vz *= bump;
+            }
+
+            const x1 = vx * cy + vz * sy;
+            const z1 = -vx * sy + vz * cy;
+            const y1 = vy;
+
+            const y2 = y1 * cx - z1 * sx;
+            const z2 = y1 * sx + z1 * cx;
+            const x2 = x1;
+
+            const x3 = x2 * cz - y2 * sz;
+            const y3 = x2 * sz + y2 * cz;
+            const z3 = z2;
+
+            const invZ = 1.0 / (zOff - z3);
+            const px = Math.round(COLS * 0.5 + ox + x3 * scaleX * invZ);
+            const py = Math.round(ROWS * 0.5 + oy - y3 * scaleY * invZ);
+
+            if (px < 0 || px >= COLS || py < 0 || py >= ROWS) continue;
+            const idx = py * COLS + px;
+            if (invZ <= zBuf[idx]) continue;
+
+            const nx1 = nx0 * cy + nz0 * sy;
+            const nz1 = -nx0 * sy + nz0 * cy;
+            const ny1 = ny0;
+
+            const ny2 = ny1 * cx - nz1 * sx;
+            const nz2 = ny1 * sx + nz1 * cx;
+            const nx2 = nx1;
+
+            const nx3 = nx2 * cz - ny2 * sz;
+            const ny3 = nx2 * sz + ny2 * cz;
+            const nz3 = nz2;
+
+            const diff = Math.max(0, nx3 * lx + ny3 * ly + nz3 * lz);
+            const spec = Math.pow(Math.max(0, nx3 * hx + ny3 * hy + nz3 * hz), 10);
+            let lum = (0.08 + 0.78 * Math.pow(diff, 1.35) + 0.16 * spec) * dimFactor;
+
+            if (aType === 'eyes_open' && eye > 0.35) {
+              zBuf[idx] = invZ;
+              charBuf[idx] = eye > 0.65 ? 64 : 79;
+              continue;
+            }
+
+            lum -= 0.34 * eye;
+            if (lum < 0.0) lum = 0.0;
+            if (lum > 0.99) lum = 0.99;
+
+            zBuf[idx] = invZ;
+            const rampIdx = Math.max(1, Math.min(ramp.length - 1, Math.floor(lum * ramp.length)));
+            charBuf[idx] = ramp.charCodeAt(rampIdx);
+          }
+        };
+
+        if (aType === 'echo') {
+          projectPass(6, -2, 0.42);
+        }
+        projectPass(0, 0, 1.0);
+
+        let minR = ROWS, maxR = -1, minC = COLS, maxC = -1;
+        for (let r = 0; r < ROWS; r++) {
+          const start = r * COLS;
+          for (let c = 0; c < COLS; c++) {
+            if (charBuf[start + c] !== 32) {
+              if (r < minR) minR = r;
+              if (r > maxR) maxR = r;
+              if (c < minC) minC = c;
+              if (c > maxC) maxC = c;
+            }
+          }
+        }
+
+        let out = '';
+        if (maxR >= minR && maxC >= minC) {
+          for (let r = minR; r <= maxR; r++) {
+            const start = r * COLS;
+            for (let c = minC; c <= maxC; c++) {
+              out += String.fromCharCode(charBuf[start + c]);
+            }
+            if (r < maxR) out += '\n';
+          }
+        }
+        canvasEl.textContent = out;
+      }
+
+      function updateTelemetry(nowSec) {
+        if (activeAnomaly && nowSec < activeAnomaly.endsAt) {
+          if (eventEl.textContent !== activeAnomaly.label) {
+            eventEl.textContent = activeAnomaly.label;
+          }
+        } else if (nowSec < ambientLabelUntil && lastAmbientLabel) {
+          if (eventEl.textContent !== lastAmbientLabel) {
+            eventEl.textContent = lastAmbientLabel;
+          }
+        } else if (eventEl.textContent !== '') {
+          eventEl.textContent = '';
+        }
+      }
+
+      let lastTs = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        const nowSec = ts / 1000;
+
+        const instVel = dt > 0 ? (totalPx - lastTotalPx) / dt : 0;
+        lastTotalPx = totalPx;
+        scrollVelocity = scrollVelocity * 0.85 + instVel * 0.15;
+
+        if (spinning) {
+          visualPx += (totalPx - visualPx) * Math.min(1, dt * 8);
+
+          if (activeAnomaly && nowSec >= activeAnomaly.endsAt) {
+            activeAnomaly = null;
+          }
+
+          if (!activeAnomaly && nowSec >= nextAnomalyCheck) {
+            const weirdness = 1 - Math.exp(-miles / 10);
+            const triggerProb = 0.1 + 0.55 * weirdness;
+            if (Math.random() < triggerProb) {
+              const pick = ANOMALY_TYPES[Math.floor(Math.random() * ANOMALY_TYPES.length)];
+              activeAnomaly = { type: pick[0], label: pick[1], endsAt: nowSec + pick[2] };
+              nextAnomalyCheck = nowSec + pick[2] + 3.5 + (1 - weirdness) * 5.0;
+            } else {
+              nextAnomalyCheck = nowSec + 2.5;
+            }
+          }
+
+          const dirSign = activeAnomaly && activeAnomaly.type === 'clockwise' ? 1 : -1;
+          angleY += dirSign * dt * 0.42;
+          elapsed += dt;
+
+          renderWfcBackground();
+          renderFxLayer(nowSec, dt);
+          renderPotato(nowSec);
+          updateTelemetry(nowSec);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        spinning = !spinning;
+        syncButton();
+        if (!spinning) {
+          visualPx = totalPx;
+          const nowSec = performance.now() / 1000;
+          renderWfcBackground();
+          renderFxLayer(nowSec, 0);
+          renderPotato(nowSec);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        measureCharMetrics();
+        renderWfcBackground();
+        renderFxLayer(performance.now() / 1000, 0);
+      });
+
+      window.addEventListener('scroll', () => {
+        updateDepth();
+        if (!spinning) {
+          visualPx = totalPx;
+          renderWfcBackground();
+          renderFxLayer(performance.now() / 1000, 0);
+          renderPotato(performance.now() / 1000);
+        }
+      }, { passive: true });
+
+      measureCharMetrics();
+      updateDepth();
+      visualPx = totalPx;
+      lastFxVisualPx = visualPx;
+      const startSec = performance.now() / 1000;
+      renderWfcBackground();
+      renderFxLayer(startSec, 0);
+      renderPotato(startSec);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+
+</html>

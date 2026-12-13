@@ -1,6 +1,6 @@
 /**
- * Ethan Wu — Medium-Style Minimalist Blog Loader
- * Pure client-side Markdown rendering with zero dependencies (using marked.js).
+ * Ethan Wu — Blog & Reader Loader
+ * Pure client-side Markdown rendering using marked.js with embedded fallback.
  */
 
 const FALLBACK_POSTS = [
@@ -23,6 +23,22 @@ const FALLBACK_POSTS = [
 ];
 
 let postsData = FALLBACK_POSTS;
+let hasNavigated = false;
+
+function scrollBehavior() {
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth';
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function parseFrontmatter(rawText) {
   const meta = {};
@@ -68,35 +84,53 @@ async function fetchMarkdown(post) {
   return rawMarkdown;
 }
 
+function wrapTables(container) {
+  const tables = container.querySelectorAll('table');
+  tables.forEach(table => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-scroll';
+    wrapper.setAttribute('tabindex', '0');
+    wrapper.setAttribute('role', 'region');
+    wrapper.setAttribute('aria-label', 'Scrollable data table');
+    table.parentNode.insertBefore(wrapper, table);
+    wrapper.appendChild(table);
+  });
+}
+
 function navigateToFeed() {
+  hasNavigated = true;
   if (window.location.hash) {
-    history.pushState(null, '', window.location.pathname);
+    history.pushState(null, '', window.location.pathname + window.location.search);
   }
   render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
 }
 
 function renderFeed(app) {
   const tabHome = document.getElementById('tab-home');
-  if (tabHome) tabHome.classList.add('active');
+  if (tabHome) {
+    tabHome.classList.add('active');
+    tabHome.setAttribute('aria-current', 'page');
+  }
+  document.title = 'Writing | Ethan Wu';
 
-  let feedHtml = '<div class="medium-feed">';
+  let feedHtml = '<h1 class="blog-section-heading">Writing</h1><div class="story-feed">';
 
   postsData.forEach(post => {
     const crossPostHeader = post.crossPostUrl
-      ? `<div class="medium-meta-top"><em>Cross-posted from <a href="${post.crossPostUrl}" target="_blank" rel="noopener">MIT</a></em></div>`
+      ? `<div class="story-meta-top"><em>Cross-posted from <a href="${escapeHtml(post.crossPostUrl)}" target="_blank" rel="noopener">MIT</a></em></div>`
       : '';
 
     feedHtml += `
-      <article class="medium-story-card">
+      <article class="story-card">
         ${crossPostHeader}
-        <h2 class="medium-story-title">
-          <a href="#${post.slug}">${post.title}</a>
+        <h2 class="story-title">
+          <a href="#${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a>
         </h2>
-        <p class="medium-story-excerpt">${post.excerpt}</p>
-        <div class="medium-story-footer">
-          <span class="medium-read-time">${post.readTime || ''}</span>
-          <a href="#${post.slug}" class="medium-read-link">Read full story &rarr;</a>
+        <p class="story-excerpt">${escapeHtml(post.excerpt)}</p>
+        <div class="story-footer">
+          <span class="story-read-time">${escapeHtml(post.readTime || '')}</span>
+          <a href="#${escapeHtml(post.slug)}" class="story-read-link">Read essay</a>
         </div>
       </article>
     `;
@@ -104,13 +138,37 @@ function renderFeed(app) {
 
   feedHtml += '</div>';
   app.innerHTML = feedHtml;
+
+  if (hasNavigated) {
+    app.focus({ preventScroll: true });
+  }
 }
 
 async function renderReader(app, slug) {
   const tabHome = document.getElementById('tab-home');
-  if (tabHome) tabHome.classList.remove('active');
+  if (tabHome) {
+    tabHome.classList.remove('active');
+    tabHome.removeAttribute('aria-current');
+  }
 
-  const post = postsData.find(p => p.slug === slug) || postsData[0];
+  const post = postsData.find(p => p.slug === slug);
+  if (!post) {
+    document.title = 'Post not found | Ethan Wu';
+    app.innerHTML = `
+      <div class="reader-not-found">
+        <h1>Post not found</h1>
+        <p>No essay matches “${escapeHtml(slug)}”.</p>
+        <button type="button" class="reader-back-btn" id="reader-back-btn">All writing</button>
+      </div>
+    `;
+    const backBtn = document.getElementById('reader-back-btn');
+    if (backBtn) backBtn.addEventListener('click', navigateToFeed);
+    if (hasNavigated) {
+      app.focus({ preventScroll: true });
+    }
+    return;
+  }
+
   const raw = await fetchMarkdown(post);
   const { meta, content } = parseFrontmatter(raw);
 
@@ -118,28 +176,27 @@ async function renderReader(app, slug) {
   const readTime = meta.readTime || post.readTime || '';
   const crossPostUrl = meta.crossPostUrl || post.crossPostUrl;
 
-  const htmlBody = typeof marked !== 'undefined' ? marked.parse(content) : content;
+  document.title = `${title} | Ethan Wu`;
 
-  // Next post for reader footer
+  const htmlBody = typeof marked !== 'undefined' ? marked.parse(content) : escapeHtml(content);
+
   const currentIndex = postsData.findIndex(p => p.slug === post.slug);
   const nextPost = postsData[(currentIndex + 1) % postsData.length];
 
   app.innerHTML = `
-    <div class="medium-reader">
+    <article class="reader-article">
       <div class="reader-back-bar">
-        <button class="reader-back-btn" id="reader-back-btn">
-          <span>&larr;</span> All stories
-        </button>
+        <button type="button" class="reader-back-btn" id="reader-back-btn">All writing</button>
       </div>
 
       <header class="reader-article-header">
-        <h1 class="reader-title">${title}</h1>
+        <h1 class="reader-title">${escapeHtml(title)}</h1>
         ${crossPostUrl
-      ? `<div class="reader-crosspost-notice"><em>Cross-posted from <a href="${crossPostUrl}" target="_blank" rel="noopener">MIT</a></em></div>`
+      ? `<div class="reader-crosspost-notice"><em>Cross-posted from <a href="${escapeHtml(crossPostUrl)}" target="_blank" rel="noopener">MIT</a></em></div>`
       : ''
     }
         <div class="reader-meta-row">
-          <span>${readTime}</span>
+          <span>${escapeHtml(readTime)}</span>
         </div>
       </header>
 
@@ -148,23 +205,27 @@ async function renderReader(app, slug) {
       </div>
 
       <footer class="reader-footer">
-        <button class="reader-back-btn" id="reader-footer-back-btn">
-          <span>&larr;</span> All stories
-        </button>
+        <button type="button" class="reader-back-btn" id="reader-footer-back-btn">All writing</button>
         ${nextPost && nextPost.slug !== post.slug
-      ? `<a href="#${nextPost.slug}" class="medium-read-link">Next: ${nextPost.title.length > 35 ? nextPost.title.slice(0, 35) + '&hellip;' : nextPost.title} &rarr;</a>`
+      ? `<a href="#${escapeHtml(nextPost.slug)}" class="story-read-link">Next: ${escapeHtml(nextPost.title)}</a>`
       : ''
     }
       </footer>
-    </div>
+    </article>
   `;
+
+  const prose = app.querySelector('.blog-prose');
+  if (prose) wrapTables(prose);
 
   const backBtn = document.getElementById('reader-back-btn');
   const footerBackBtn = document.getElementById('reader-footer-back-btn');
   if (backBtn) backBtn.addEventListener('click', navigateToFeed);
   if (footerBackBtn) footerBackBtn.addEventListener('click', navigateToFeed);
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (hasNavigated) {
+    app.focus({ preventScroll: true });
+  }
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
 }
 
 async function render() {
@@ -197,7 +258,14 @@ async function initBlog() {
     });
   }
 
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => {
+    hasNavigated = true;
+    render();
+  });
+  window.addEventListener('popstate', () => {
+    hasNavigated = true;
+    render();
+  });
   render();
 }
 

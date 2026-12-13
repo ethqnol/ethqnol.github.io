@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms | Ethan Wu</title>
+  <meta name="description" content="Form 88-J: Terms of Use for ethqnol.dev.">
+  <meta name="author" content="Ethan Wu">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .terms-title {
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .terms-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 28px;
+    }
+
+    .terms-tuesday-notice {
+      margin-top: -12px;
+      margin-bottom: 24px;
+      padding: 12px 14px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 3px;
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .terms-tuesday-notice[hidden] {
+      display: none;
+    }
+
+    .terms-checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .terms-checkbox-label input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .terms-section {
+      margin-bottom: 24px;
+      transition: transform 180ms ease;
+    }
+
+    .terms-title {
+      transition: transform 180ms ease, letter-spacing 180ms ease;
+    }
+
+    .warranty-void .terms-title {
+      letter-spacing: 0.04em;
+      transform: translateX(7px);
+    }
+
+    .warranty-void .terms-section:nth-of-type(even) {
+      transform: translateX(10px) rotate(0.45deg);
+    }
+
+    .warranty-void .terms-section:nth-of-type(3n) {
+      transform: translateX(-8px) rotate(-0.5deg);
+    }
+
+    .warranty-void .terms-btn-accept {
+      transform: translateY(3px) rotate(-1.1deg);
+    }
+
+    .warranty-void .terms-btn-decline {
+      transform: translateX(8px) rotate(0.9deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .terms-section,
+      .terms-title,
+      .terms-btn-accept,
+      .terms-btn-decline {
+        transition: none;
+      }
+
+      .warranty-void .terms-section:nth-of-type(even) {
+        transform: translateX(8px);
+      }
+
+      .warranty-void .terms-section:nth-of-type(3n) {
+        transform: translateX(-6px);
+      }
+
+      .warranty-void .terms-btn-accept {
+        transform: translateY(2px);
+      }
+
+      .warranty-void .terms-btn-decline {
+        transform: translateX(6px);
+      }
+    }
+
+    .terms-section h2 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .terms-section p {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    .terms-section a {
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-decoration-color: var(--rule-strong);
+      text-underline-offset: 3px;
+      transition: color 120ms ease, text-decoration-color 120ms ease;
+    }
+
+    .terms-section a:hover,
+    .terms-section a:focus-visible {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .terms-inline-control {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .terms-audit-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .terms-chip-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .terms-chip {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      min-height: 28px;
+      background: none;
+      border: 1px solid var(--rule-strong);
+      border-radius: 3px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+    }
+
+    .terms-chip:hover,
+    .terms-chip:focus-visible {
+      border-color: var(--text-secondary);
+      color: var(--text-primary);
+    }
+
+    .terms-chip[aria-pressed="true"] {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .terms-inline-status {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .terms-actions {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .terms-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .terms-btn {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 500;
+      min-height: 36px;
+      padding: 8px 16px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease, transform 180ms ease;
+    }
+
+    .terms-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .terms-btn-accept {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+    }
+
+    .terms-btn-accept:not(:disabled):hover,
+    .terms-btn-accept:not(:disabled):focus-visible {
+      background: var(--bg-surface-hover);
+      color: var(--accent);
+    }
+
+    .terms-btn-decline {
+      background: none;
+      border: 1px solid var(--rule-strong);
+      color: var(--text-secondary);
+    }
+
+    .terms-btn-decline:not(:disabled):hover,
+    .terms-btn-decline:not(:disabled):focus-visible {
+      border-color: var(--text-secondary);
+      color: var(--text-primary);
+    }
+
+    .terms-btn-quiet {
+      background: none;
+      border: none;
+      padding: 6px 0;
+      min-height: 36px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-decoration-color: var(--rule-strong);
+      text-underline-offset: 4px;
+      cursor: pointer;
+      transition: color 120ms ease, text-decoration-color 120ms ease;
+    }
+
+    .terms-btn-quiet:hover,
+    .terms-btn-quiet:focus-visible {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .terms-status {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-height: 1.5em;
+    }
+
+    .terms-status a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .terms-status a:hover,
+    .terms-status a:focus-visible {
+      color: var(--accent-hover);
+    }
+
+    .terms-block-hint {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .terms-block-hint[hidden] {
+      display: none;
+    }
+
+    .terms-receipt {
+      margin-top: 8px;
+      padding: 14px 16px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 3px;
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .terms-receipt[hidden] {
+      display: none;
+    }
+
+    .terms-receipt-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--text-primary);
+    }
+
+    .terms-receipt-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 14px;
+      margin: 0;
+    }
+
+    .terms-receipt-grid dt {
+      color: var(--text-muted);
+    }
+
+    .terms-receipt-grid dd {
+      margin: 0;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .terms-receipt-actions {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    @media (pointer: coarse) {
+      .terms-btn,
+      .terms-btn-quiet,
+      .terms-chip {
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="site-header-top">
+        <div class="site-name"><a href="/">Ethan Wu</a></div>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/" class="site-nav-link">Portfolio</a>
+          <a href="/blog.html" class="site-nav-link">Writing</a>
+          <a href="/ewu-resume.pdf" class="site-nav-link" target="_blank" rel="noopener">Resume (PDF)</a>
+          <a href="https://github.com/ethqnol" class="site-nav-link" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://linkedin.com/in/ethan-wu-3b908a2a4/" class="site-nav-link" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:ewu@u.northwestern.edu" class="site-nav-link">Email</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <h1 class="terms-title">Terms of Use</h1>
+      <p class="terms-subtitle">Form 88-J, Rev. 4 (Effective whenever you loaded this page)</p>
+
+      <div id="tuesday-notice" class="terms-tuesday-notice" hidden>
+        <span>Notice: Today is Tuesday. Please confirm that Monday was properly closed out before continuing.</span>
+        <label class="terms-checkbox-label">
+          <input type="checkbox" id="monday-reconciled-checkbox" checked>
+          <span>Monday has been reconciled</span>
+        </label>
+      </div>
+
+      <section class="terms-section">
+        <h2>1. Prior Knowledge of Elephants &amp; Drywall</h2>
+        <p>
+          By loading any file on this domain, you represent that you have never seen an elephant in person, in a photograph, or from the window of a moving train. If you have, close this tab and wait twenty minutes before trying again. Separately, do not apply a second coat of joint compound while the first coat is still gray around the edges; it will shrink and you will end up sanding it twice.
+        </p>
+        <div class="terms-inline-control">
+          <button type="button" id="elephant-report-btn" class="terms-btn-quiet">I remembered about elephants</button>
+          <span id="elephant-status" class="terms-inline-status" role="status" aria-live="polite"></span>
+          <button type="button" id="elephant-forget-btn" class="terms-btn-quiet" hidden>I forgot what they look like</button>
+        </div>
+      </section>
+
+      <section class="terms-section">
+        <h2>2. Scrolling, Beverages, &amp; Hardware</h2>
+        <p>
+          You may scroll past the education section only if your coffee is either hot or intentionally iced. Lukewarm mugs sitting beside a keyboard since 10:15 a.m. void all implied warranties. Any resemblance between this site’s typography and a 1987 printer manual is intentional.
+        </p>
+        <div class="terms-inline-control">
+          <span class="terms-audit-label">Current beverage state:</span>
+          <div class="terms-chip-group" role="group" aria-label="Current beverage state">
+            <button type="button" class="terms-chip" data-bev="hot" aria-pressed="false">Hot</button>
+            <button type="button" class="terms-chip" data-bev="iced" aria-pressed="false">Intentionally Iced</button>
+            <button type="button" class="terms-chip" data-bev="lukewarm" aria-pressed="false">Lukewarm (10:15 a.m.)</button>
+          </div>
+          <span id="beverage-status" class="terms-inline-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="terms-section">
+        <h2>3. Ownership of Bullet Points &amp; Refrigeration</h2>
+        <p>
+          All bullet points on this site remain the property of the site owner. Do not store raw chicken on the top shelf of a shared refrigerator. Unlabeled containers dated prior to last Tuesday are presumed to be stock.
+        </p>
+      </section>
+
+      <section class="terms-section">
+        <h2>4. The Sub-Terrene Potato</h2>
+        <p>
+          At <a href="/potato">/potato</a>, a three-dimensional ASCII potato turns slowly counter-clockwise. It has been turning since roughly November and nobody has offered a good reason to stop it. Do not scroll past six miles without checking whether your left shoe feels heavier than your right. If it does, leave the shoe by the door.
+        </p>
+      </section>
+
+      <section class="terms-section">
+        <h2>5. Recruiting &amp; Interviews</h2>
+        <p>
+          Automated rejection emails sent within ninety seconds of an application must include at least one soup recipe the sender has personally cooked. In-person interviews require reasonable notice, a chair that does not wobble, and written confirmation that at least two of the whiteboard markers still work.
+        </p>
+      </section>
+
+      <section class="terms-section">
+        <h2>6. Calendar &amp; Consecutive Days</h2>
+        <p>
+          Tuesday may not immediately follow Monday unless both parties have reviewed the preceding weekend and signed off. The site owner is not liable for Mondays that resemble Thursdays, or for the dashboard clock in any Honda Civic manufactured before 2012.
+        </p>
+        <div class="terms-inline-control">
+          <span class="terms-audit-label">2009 Civic clock: <strong id="civic-clock">--:--</strong></span>
+          <button type="button" id="civic-adjust-btn" class="terms-btn-quiet">Adjust clock</button>
+          <button type="button" id="fake-tuesday-btn" class="terms-btn-quiet">Today feels like a Tuesday</button>
+          <span id="calendar-status" class="terms-inline-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="terms-section">
+        <h2>7. Administrative Assistance &amp; Unclaimed Items</h2>
+        <p>
+          Requests for administrative assistance are handled in the order they are forgotten. Urgent inquiries regarding loose screws, unclaimed drafts, or objects observed below four miles may be left on a sticky note by the stairwell. Do not lean a ladder against nothing while reviewing this agreement.
+        </p>
+      </section>
+
+      <section class="terms-section">
+        <h2>8. Reading Pace &amp; Peripheral Vision</h2>
+        <p>
+          You agree not to scroll through this document faster than a brisk walk. Any clause passed at excessive speed remains binding and will be paraphrased inaccurately by someone who did not read it either. If you encounter a traffic cone wearing a smaller traffic cone anywhere on this domain, do not mention it in correspondence.
+        </p>
+      </section>
+
+      <section class="terms-section">
+        <h2>9. Binding Arbitration &amp; Acceptance</h2>
+        <p>
+          Clicking <strong>Accept</strong> certifies that you have read at least two sentences of this document, that the broth is at a sensible temperature, and that you waive all claims if the potato stops turning. To <strong>Decline</strong>, click Decline and un-toast one slice of bread within thirty seconds.
+        </p>
+      </section>
+
+      <div class="terms-actions">
+        <div class="terms-btn-row">
+          <button type="button" id="accept-btn" class="terms-btn terms-btn-accept">Accept</button>
+          <button type="button" id="decline-btn" class="terms-btn terms-btn-decline">Decline</button>
+          <button type="button" id="giveup-btn" class="terms-btn-quiet" hidden>I couldn't un-toast it</button>
+        </div>
+        <p id="accept-block-hint" class="terms-block-hint" hidden></p>
+        <p id="terms-status" class="terms-status" role="status" aria-live="polite"></p>
+        <div id="filing-receipt" class="terms-receipt" hidden>
+          <div class="terms-receipt-header">
+            <span>FORM 88-J FILING RECEIPT</span>
+            <span id="receipt-ref"></span>
+          </div>
+          <dl id="receipt-grid" class="terms-receipt-grid"></dl>
+          <div class="terms-receipt-actions">
+            <button type="button" id="copy-receipt-btn" class="terms-btn-quiet">Copy filing receipt</button>
+            <button type="button" id="reset-form-btn" class="terms-btn-quiet">File an amendment</button>
+            <span id="receipt-copy-status" class="terms-inline-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-colophon">
+      <span>Ethan Wu</span>
+      <a href="mailto:ewu@u.northwestern.edu">ewu@u.northwestern.edu</a>
+      <span>(978) 493-4946</span>
+      <a href="/fake-terms">Terms</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const mainEl = document.getElementById('main-content');
+      const acceptBtn = document.getElementById('accept-btn');
+      const declineBtn = document.getElementById('decline-btn');
+      const giveupBtn = document.getElementById('giveup-btn');
+      const acceptBlockHint = document.getElementById('accept-block-hint');
+      const statusEl = document.getElementById('terms-status');
+
+      // 6. Tuesday Verification Check
+      const tuesdayNotice = document.getElementById('tuesday-notice');
+      const mondayCheckbox = document.getElementById('monday-reconciled-checkbox');
+      const actualTuesday = new Date().getDay() === 2;
+      let subjectiveTuesday = false;
+
+      if (actualTuesday) {
+        tuesdayNotice.hidden = false;
+      }
+
+      // 1. Prior Elephant Exposure Cooldown
+      const elephantReportBtn = document.getElementById('elephant-report-btn');
+      const elephantForgetBtn = document.getElementById('elephant-forget-btn');
+      const elephantStatusEl = document.getElementById('elephant-status');
+      let elephantQuarantined = false;
+      let elephantTimerId = null;
+      let elephantDeadline = 0;
+      let elephantIncidents = 0;
+
+      function syncAcceptAvailability() {
+        const tuesdayActive = actualTuesday || subjectiveTuesday;
+        const mondayUnreconciled = tuesdayActive && !mondayCheckbox.checked;
+        const blocked = elephantQuarantined || mondayUnreconciled;
+        acceptBtn.disabled = blocked;
+
+        if (!blocked) {
+          acceptBlockHint.hidden = true;
+          acceptBlockHint.textContent = '';
+          return;
+        }
+
+        const reasons = [];
+        if (elephantQuarantined) {
+          reasons.push('active elephant quarantine');
+        }
+        if (mondayUnreconciled) {
+          reasons.push('unreconciled Monday');
+        }
+        acceptBlockHint.textContent = 'Accept unavailable: ' + reasons.join(' and ') + '.';
+        acceptBlockHint.hidden = false;
+      }
+
+      mondayCheckbox.addEventListener('change', syncAcceptAvailability);
+
+      function clearElephantQuarantine(message) {
+        if (elephantTimerId !== null) {
+          clearInterval(elephantTimerId);
+          elephantTimerId = null;
+        }
+        elephantQuarantined = false;
+        elephantForgetBtn.hidden = true;
+        elephantReportBtn.hidden = false;
+        elephantStatusEl.textContent = message;
+        syncAcceptAvailability();
+      }
+
+      elephantReportBtn.addEventListener('click', () => {
+        elephantQuarantined = true;
+        elephantIncidents += 1;
+        elephantReportBtn.hidden = true;
+        elephantForgetBtn.hidden = false;
+        elephantDeadline = performance.now() + 20 * 60 * 1000;
+        syncAcceptAvailability();
+
+        const updateElephantTimer = () => {
+          const leftMs = elephantDeadline - performance.now();
+          if (leftMs <= 0) {
+            clearElephantQuarantine('20:00 elapsed. Elephant memory cleared.');
+            return;
+          }
+          const totalSecs = Math.ceil(leftMs / 1000);
+          const mins = String(Math.floor(totalSecs / 60)).padStart(2, '0');
+          const secs = String(totalSecs % 60).padStart(2, '0');
+          const suffix = elephantIncidents > 1 ? ' (incident #' + elephantIncidents + ').' : '.';
+          elephantStatusEl.textContent = mins + ':' + secs + ' remaining until elephant memory clears' + suffix;
+        };
+
+        updateElephantTimer();
+        elephantTimerId = setInterval(updateElephantTimer, 250);
+      });
+
+      elephantForgetBtn.addEventListener('click', () => {
+        clearElephantQuarantine('Elephant amnesia verified. Proceeding.');
+      });
+
+      // 2. Beverage Temperature Audit
+      const bevChips = document.querySelectorAll('[data-bev]');
+      const beverageStatusEl = document.getElementById('beverage-status');
+      let currentBevState = null;
+      let warrantyWasVoided = false;
+      const bevMessages = {
+        hot: 'Warranty intact.',
+        iced: 'Intentionality noted. Warranty intact.',
+        lukewarm: 'Warranty voided. CSS alignment is no longer legally guaranteed.'
+      };
+
+      bevChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const state = chip.getAttribute('data-bev');
+          currentBevState = state;
+          bevChips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+
+          if (state === 'lukewarm') {
+            warrantyWasVoided = true;
+            mainEl.classList.add('warranty-void');
+            beverageStatusEl.textContent = bevMessages.lukewarm;
+          } else {
+            mainEl.classList.remove('warranty-void');
+            beverageStatusEl.textContent = warrantyWasVoided
+              ? 'Warranty restored. CSS alignment reinstated.'
+              : (bevMessages[state] || '');
+          }
+        });
+      });
+
+      // 6. 2009 Civic Clock & Subjective Tuesday
+      const civicClockEl = document.getElementById('civic-clock');
+      const civicAdjustBtn = document.getElementById('civic-adjust-btn');
+      const fakeTuesdayBtn = document.getElementById('fake-tuesday-btn');
+      const calendarStatusEl = document.getElementById('calendar-status');
+      const civicDriftSchedule = [
+        { offsetMin: 11, note: 'Clock returned to standard 11-minute drift.' },
+        { offsetMin: 47, note: 'Clock adjusted. Now 47 minutes fast.' },
+        { offsetMin: -23, note: 'Clock adjusted. Overshot the hour; now 23 minutes slow.' },
+        { offsetMin: 62, note: 'Clock adjusted. Currently in the next hour (+62 min).' }
+      ];
+      let civicDriftIndex = 0;
+
+      function renderCivicClock() {
+        const offsetMin = civicDriftSchedule[civicDriftIndex].offsetMin;
+        const shifted = new Date(Date.now() + offsetMin * 60 * 1000);
+        const hours24 = shifted.getHours();
+        const mins = String(shifted.getMinutes()).padStart(2, '0');
+        const period = hours24 >= 12 ? 'p.m.' : 'a.m.';
+        const hours12 = hours24 % 12 || 12;
+        civicClockEl.textContent = hours12 + ':' + mins + ' ' + period;
+      }
+
+      renderCivicClock();
+      setInterval(renderCivicClock, 10000);
+
+      civicAdjustBtn.addEventListener('click', () => {
+        civicDriftIndex = (civicDriftIndex + 1) % civicDriftSchedule.length;
+        renderCivicClock();
+        calendarStatusEl.textContent = civicDriftSchedule[civicDriftIndex].note;
+      });
+
+      if (actualTuesday) {
+        fakeTuesdayBtn.textContent = 'Verify it is still Tuesday';
+      }
+
+      fakeTuesdayBtn.addEventListener('click', () => {
+        if (actualTuesday) {
+          calendarStatusEl.textContent = 'Verified. Still Tuesday.';
+          return;
+        }
+        subjectiveTuesday = !subjectiveTuesday;
+        if (subjectiveTuesday) {
+          tuesdayNotice.hidden = false;
+          mondayCheckbox.checked = false;
+          fakeTuesdayBtn.textContent = 'Actually it is not Tuesday';
+          calendarStatusEl.textContent = 'Tuesday protocol enabled. Please reconcile Monday at the top of the page.';
+        } else {
+          tuesdayNotice.hidden = true;
+          mondayCheckbox.checked = true;
+          fakeTuesdayBtn.textContent = 'Today feels like a Tuesday';
+          calendarStatusEl.textContent = 'Tuesday protocol suspended.';
+        }
+        syncAcceptAvailability();
+      });
+
+      // 9. Accept / Decline / Un-toast Countdown & Receipt
+      const filingReceiptEl = document.getElementById('filing-receipt');
+      const receiptRefEl = document.getElementById('receipt-ref');
+      const receiptGridEl = document.getElementById('receipt-grid');
+      const copyReceiptBtn = document.getElementById('copy-receipt-btn');
+      const resetFormBtn = document.getElementById('reset-form-btn');
+      const receiptCopyStatusEl = document.getElementById('receipt-copy-status');
+      let timerId = null;
+      let deadline = 0;
+      let lastReceiptText = '';
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function generateReferenceId() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = 'REF 88J-';
+        for (let i = 0; i < 6; i += 1) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function getReceiptRows(methodLabel) {
+        let elephantSummary = 'None reported';
+        if (elephantIncidents > 0) {
+          elephantSummary = 'Amnesia verified (' + elephantIncidents + (elephantIncidents === 1 ? ' incident)' : ' incidents)');
+        }
+
+        const bevLabels = {
+          hot: 'Intact (Hot)',
+          iced: 'Intact (Intentionally Iced)',
+          lukewarm: 'VOID (Lukewarm, 10:15 a.m.)'
+        };
+
+        const driftMin = civicDriftSchedule[civicDriftIndex].offsetMin;
+        const driftSummary = (driftMin > 0 ? '+' : '') + driftMin + ' min';
+
+        return [
+          ['Method', methodLabel],
+          ['Elephants', elephantSummary],
+          ['Beverage warranty', bevLabels[currentBevState] || 'Undeclared'],
+          ['Civic clock drift', driftSummary],
+          ['Broth temperature', 'Sensible']
+        ];
+      }
+
+      function renderFilingReceipt(methodLabel) {
+        const refId = generateReferenceId();
+        const rows = getReceiptRows(methodLabel);
+        receiptRefEl.textContent = refId;
+        receiptGridEl.textContent = '';
+
+        const lines = ['FORM 88-J FILING RECEIPT (' + refId + ')'];
+        rows.forEach(([label, value]) => {
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          dd.textContent = value;
+          receiptGridEl.appendChild(dt);
+          receiptGridEl.appendChild(dd);
+          lines.push(label + ': ' + value);
+        });
+
+        lastReceiptText = lines.join('\n');
+        receiptCopyStatusEl.textContent = '';
+        filingReceiptEl.hidden = false;
+      }
+
+      function markAccepted(messagePrefix, methodLabel) {
+        stopTimer();
+        giveupBtn.hidden = true;
+        declineBtn.disabled = false;
+        statusEl.textContent = '';
+        statusEl.appendChild(document.createTextNode(messagePrefix + ' You may return to the '));
+        const homeLink = document.createElement('a');
+        homeLink.href = '/';
+        homeLink.textContent = 'portfolio';
+        statusEl.appendChild(homeLink);
+        statusEl.appendChild(document.createTextNode(' or descend into '));
+        const potatoLink = document.createElement('a');
+        potatoLink.href = '/potato';
+        potatoLink.textContent = '/potato';
+        statusEl.appendChild(potatoLink);
+        statusEl.appendChild(document.createTextNode('.'));
+        renderFilingReceipt(methodLabel);
+      }
+
+      acceptBtn.addEventListener('click', () => {
+        markAccepted('Accepted. Logged under Form 88-J.', 'Voluntary acceptance');
+      });
+
+      giveupBtn.addEventListener('click', () => {
+        markAccepted('Bread remains toasted. Terms accepted by default.', 'Default (bread remained toasted)');
+      });
+
+      declineBtn.addEventListener('click', () => {
+        stopTimer();
+        filingReceiptEl.hidden = true;
+        deadline = performance.now() + 30000;
+        declineBtn.disabled = true;
+        giveupBtn.hidden = false;
+
+        const updateCountdown = () => {
+          const leftMs = deadline - performance.now();
+          if (leftMs <= 0) {
+            markAccepted('Time expired. Bread remains toasted. Terms accepted by default.', 'Default (30s timeout)');
+            return;
+          }
+          const secs = (leftMs / 1000).toFixed(1);
+          statusEl.textContent = secs + 's remaining to un-toast one slice of bread.';
+        };
+
+        updateCountdown();
+        timerId = setInterval(updateCountdown, 100);
+      });
+
+      copyReceiptBtn.addEventListener('click', () => {
+        if (!lastReceiptText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastReceiptText).then(() => {
+            receiptCopyStatusEl.textContent = 'Copied.';
+          }).catch(() => {
+            receiptCopyStatusEl.textContent = 'Clipboard unavailable.';
+          });
+        } else {
+          receiptCopyStatusEl.textContent = 'Clipboard unavailable.';
+        }
+      });
+
+      resetFormBtn.addEventListener('click', () => {
+        stopTimer();
+        filingReceiptEl.hidden = true;
+        giveupBtn.hidden = true;
+        declineBtn.disabled = false;
+        statusEl.textContent = 'Amendment opened. Review sections above before re-filing.';
+      });
+    })();
+  </script>
+</body>
+
+</html>

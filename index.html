@@ -6,13 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ethan Wu</title>
   <meta name="description"
-    content="Northwestern CS & IEMS, ML research intern at MIT Jameel Clinic. Systems & Machine Learning package author.">
+    content="Northwestern CS &amp; IEMS, ML research intern at MIT Jameel Clinic. Systems &amp; Machine Learning package author.">
   <meta name="author" content="Ethan Wu">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Ethan Wu">
   <meta property="og:description"
-    content="Northwestern CS & IEMS, ML research intern at MIT Jameel Clinic. Systems & Machine Learning package author.">
+    content="Northwestern CS &amp; IEMS, ML research intern at MIT Jameel Clinic. Systems &amp; Machine Learning package author.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ethqnol.github.io">
 
@@ -20,230 +20,108 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;450;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <div class="site-container">
-    <!-- Left Column: Sticky Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-content">
-        <header class="identity-header">
-          <h1 class="name"><a href="/">Ethan Wu</a></h1>
-          <p class="bio-text">
-            Undergrad at <strong>Northwestern University</strong> studying Computer Science &amp; Operations Research
-            (IEMS), and machine learning research intern at the <strong>MIT Jameel Clinic</strong>.
-          </p>
-        </header>
+  <a href="#main-content" class="skip-link">Skip to content</a>
 
-        <!-- Navigation Links -->
-        <nav class="sidebar-nav" aria-label="Sections">
-          <a href="#education" class="nav-link active">
-            <span class="nav-line"></span>
-            <span class="nav-title">Education &amp; Skills</span>
-          </a>
-          <a href="#projects" class="nav-link">
-            <span class="nav-line"></span>
-            <span class="nav-title">Projects &amp; Open Source</span>
-          </a>
-          <a href="#research" class="nav-link">
-            <span class="nav-line"></span>
-            <span class="nav-title">Work Experience</span>
-          </a>
+  <div class="page-with-toc">
+    <nav class="page-toc" aria-label="On this page">
+      <div class="toc-label">On this page</div>
+      <ul class="toc-list">
+        <li><a href="#education" class="toc-link active" aria-current="true">Education &amp; Skills</a></li>
+        <li><a href="#projects" class="toc-link">Projects &amp; Open Source</a></li>
+        <li><a href="#research" class="toc-link">Work Experience</a></li>
+      </ul>
+    </nav>
+
+    <div class="page-shell">
+    <header class="site-header">
+      <div class="site-header-top">
+        <h1 class="site-name"><a href="/">Ethan Wu</a></h1>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/" class="site-nav-link active" aria-current="page">Portfolio</a>
+          <a href="blog.html" class="site-nav-link">Writing</a>
+          <a href="ewu-resume.pdf" class="site-nav-link" target="_blank" rel="noopener">Resume (PDF)</a>
+          <a href="https://github.com/ethqnol" class="site-nav-link" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://linkedin.com/in/ethan-wu-3b908a2a4/" class="site-nav-link" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:ewu@u.northwestern.edu" class="site-nav-link">Email</a>
         </nav>
-
-        <!-- Compact "Were you looking for:" Suggestion Box -->
-        <div class="sidebar-suggestion">
-          <div class="suggestion-label">Were you looking for?</div>
-          <ul class="suggestion-list">
-            <li>
-              <a href="/KlusterFudge">
-                /KlusterFudge <span class="ext-arrow">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="/strata-mojo">
-                /strata-mojo <span class="ext-arrow">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="/polars-mojo/">
-                /polars-mojo <span class="ext-arrow">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="/chem">
-                /chem <span class="ext-arrow">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="/nn-demo">
-                /nn-demo <span class="ext-arrow">↗</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Sidebar Footer & Links -->
-        <div class="sidebar-footer">
-          <a href="ewu-resume.pdf" class="resume-btn" target="_blank" rel="noopener">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Resume (PDF)</span>
-          </a>
-
-          <div class="social-bar">
-            <a href="https://github.com/ethqnol" target="_blank" rel="noopener" class="social-link"
-              aria-label="GitHub Profile">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-              </svg>
-            </a>
-            <a href="https://linkedin.com/in/ethan-wu-3b908a2a4/" target="_blank" rel="noopener" class="social-link"
-              aria-label="LinkedIn Profile">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.65 1.65 0 1 0-.01-3.3 1.65 1.65 0 0 0 .01 3.3m1.4 9.74v-8.37H5.06v8.37h2.8z" />
-              </svg>
-            </a>
-            <a href="mailto:ewu@u.northwestern.edu" class="social-link" aria-label="Email Ethan Wu">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-            </a>
-          </div>
-          <div class="sidebar-contact-text">ewu@u.northwestern.edu</div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Right Column: Main Canvas Content -->
-    <main class="main-canvas">
-
-      <!-- Top Action Bar: Separate Blog Button -->
-      <div class="canvas-top-bar">
-        <a href="blog.html" class="blog-btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-          <span>Blog</span>
-          <span class="btn-arrow">↗</span>
-        </a>
       </div>
 
+      <p class="bio-text">
+        Undergrad at <strong>Northwestern University</strong> studying Computer Science &amp; Operations Research
+        (IEMS), and machine learning research intern at the <strong>MIT Jameel Clinic</strong>.
+      </p>
+
+      <div class="quick-routes">
+        <span class="quick-routes-label">Were you looking for?</span>
+        <ul class="quick-routes-list">
+          <li><a href="/KlusterFudge">/KlusterFudge</a></li>
+          <li><a href="/strata-mojo">/strata-mojo</a></li>
+          <li><a href="/polars-mojo/">/polars-mojo</a></li>
+          <li><a href="/chem">/chem</a></li>
+          <li><a href="/nn-demo">/nn-demo</a></li>
+          <li><a href="/potato">/potato</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
       <!-- 1. EDUCATION & SKILLS -->
       <section id="education" class="page-section">
-        <div class="section-title-wrap">
-          <h2 class="section-heading">Education &amp; Skills</h2>
+        <h2 class="section-heading">Education &amp; Skills</h2>
+
+        <div class="edu-entry">
+          <div class="edu-header">
+            <span class="edu-school-name">Northwestern University</span>
+            <span class="edu-tag">September 2026 &ndash; June 2030 (Anticipated)</span>
+          </div>
+          <div class="edu-meta">
+            <span class="edu-degree-text">Computer Science &amp; Operations Research (IEMS)</span>
+            <span class="edu-location-text">Evanston, IL</span>
+          </div>
+          <p class="edu-detail">
+            <strong>NU Formula Racing (FSAE):</strong> Firmware engineer; using C to build high voltage battery management system.
+          </p>
         </div>
 
-        <div class="education-grid">
-          <!-- Northwestern -->
-          <div class="edu-card">
-            <div class="edu-card-top">
-              <span class="edu-school-name">Northwestern University</span>
-              <span class="edu-tag">September 2026 &ndash; June 2030 (Anticipated)</span>
-            </div>
-            <div class="edu-degree-text">Computer Science &amp; Operations Research (IEMS)</div>
-            <div class="edu-location-text">Evanston, IL</div>
-            <p class="edu-detail">
-              <strong>NU Formula Racing (FSAE):</strong> Firmware engineer; using C to build high voltage battery management system.
-            </p>
+        <dl class="skills-list">
+          <div class="skill-row">
+            <dt class="skill-label">Languages</dt>
+            <dd class="skill-values">Python, C++, Mojo, Rust, Go, JavaScript</dd>
           </div>
-        </div>
-
-        <!-- Skills Matrix -->
-        <div class="skills-matrix">
-          <div class="skill-category-row">
-            <span class="skill-label">Languages</span>
-            <div class="skill-pills">
-              <span class="pill">Python</span>
-              <span class="pill">C++</span>
-              <span class="pill">Mojo</span>
-              <span class="pill">Rust</span>
-              <span class="pill">Go</span>
-              <span class="pill">JavaScript</span>
-            </div>
+          <div class="skill-row">
+            <dt class="skill-label">Tooling &amp; Frameworks</dt>
+            <dd class="skill-values">PyTorch, LLVM, MLIR, Cranelift, Google OR-Tools, Jax/Flax, LightGBM, Optuna, Docker</dd>
           </div>
-
-          <div class="skill-category-row">
-            <span class="skill-label">Tooling &amp; Frameworks</span>
-            <div class="skill-pills">
-              <span class="pill">PyTorch</span>
-              <span class="pill">LLVM</span>
-              <span class="pill">MLIR</span>
-              <span class="pill">Cranelift</span>
-              <span class="pill">Google OR-Tools</span>
-              <span class="pill">Jax/Flax</span>
-              <span class="pill">LightGBM</span>
-              <span class="pill">Optuna</span>
-              <span class="pill">Docker</span>
-            </div>
+          <div class="skill-row">
+            <dt class="skill-label">Knowledge/Domains</dt>
+            <dd class="skill-values">Multi-Threading, Optimizations, Clustering Algorithms, ML, Git, Linux, SIMD, C-FFI</dd>
           </div>
-
-          <div class="skill-category-row">
-            <span class="skill-label">Knowledge/Domains</span>
-            <div class="skill-pills">
-              <span class="pill">Multi-Threading</span>
-              <span class="pill">Optimizations</span>
-              <span class="pill">Clustering Algorithms</span>
-              <span class="pill">ML</span>
-              <span class="pill">Git</span>
-              <span class="pill">Linux</span>
-              <span class="pill">SIMD</span>
-              <span class="pill">C-FFI</span>
-            </div>
-          </div>
-        </div>
+        </dl>
       </section>
 
       <!-- 2. PROJECTS & OPEN SOURCE CONTRIBUTIONS -->
       <section id="projects" class="page-section">
-        <div class="section-title-wrap">
-          <h2 class="section-heading">Projects &amp; Open Source Contributions</h2>
-        </div>
+        <h2 class="section-heading">Projects &amp; Open Source Contributions</h2>
 
         <div class="projects-list">
           <!-- LLVM -->
           <article class="project-entry">
             <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://github.com/llvm/llvm-project/pull/250801" target="_blank" rel="noopener"
-                    class="project-title-link">
-                    <span>LLVM [Contributor]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">C++</span>
-                <span class="lang-pill">TableGen</span>
+              <h3 class="project-heading">
+                <a href="https://github.com/llvm/llvm-project/pull/250801" target="_blank" rel="noopener"
+                  class="project-title-link">LLVM [Contributor]</a>
+              </h3>
+              <div class="project-meta">
+                <span class="project-tech">C++, TableGen</span>
+                <span class="project-host">github.com</span>
               </div>
-              <a href="https://github.com/llvm/llvm-project/pull/250801" target="_blank" rel="noopener"
-                class="project-url-badge" title="View pull request on GitHub">
-                <span>github.com</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
             </div>
             <ul class="project-bullets">
               <li>Encountered X86 ISel crash on bfloat16 broadcasts while building Mojo for Intel Arrow Lake and reduced it to a minimal LLVM IR reproducer. Filed bug reports with Modular (#7964) and LLVM (#250773, LLVM 23 regression).</li>
@@ -255,32 +133,14 @@
           <!-- Mojo Compiler & STL -->
           <article class="project-entry">
             <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://github.com/modular/modular/commits?author=ethqnol" target="_blank" rel="noopener"
-                    class="project-title-link">
-                    <span>Mojo Compiler &amp; STL [Contributor]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">MLIR</span>
-                <span class="lang-pill">Mojo</span>
-                <span class="lang-pill">C++</span>
+              <h3 class="project-heading">
+                <a href="https://github.com/modular/modular/commits?author=ethqnol" target="_blank" rel="noopener"
+                  class="project-title-link">Mojo Compiler &amp; STL [Contributor]</a>
+              </h3>
+              <div class="project-meta">
+                <span class="project-tech">MLIR, Mojo, C++</span>
+                <span class="project-host">github.com</span>
               </div>
-              <a href="https://github.com/modular/modular/commits?author=ethqnol" target="_blank" rel="noopener"
-                class="project-url-badge" title="View commits on GitHub">
-                <span>github.com</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
             </div>
             <ul class="project-bullets">
               <li>Resolved false-positive infinite recursion warnings in Mojo’s semantic CFG pass (LowerSemanticCF) by tracking HLCF loop break operations across nested subregions.</li>
@@ -292,30 +152,14 @@
           <!-- polars-mojo -->
           <article class="project-entry">
             <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://prefix.dev/channels/modular-community/packages/polars-mojo" target="_blank"
-                    rel="noopener" class="project-title-link">
-                    <span>polars-mojo [Author]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">Mojo</span>
+              <h3 class="project-heading">
+                <a href="https://prefix.dev/channels/modular-community/packages/polars-mojo" target="_blank"
+                  rel="noopener" class="project-title-link">polars-mojo [Author]</a>
+              </h3>
+              <div class="project-meta">
+                <span class="project-tech">Mojo</span>
+                <span class="project-host">prefix.dev</span>
               </div>
-              <a href="https://prefix.dev/channels/modular-community/packages/polars-mojo" target="_blank"
-                rel="noopener" class="project-url-badge" title="View package on prefix.dev">
-                <span>prefix.dev</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
             </div>
             <ul class="project-bullets">
               <li>Built zero-copy interop between Mojo and the Rust Polars dataframe library via Apache Arrow C Data Interface</li>
@@ -330,30 +174,14 @@
           <!-- Strata -->
           <article class="project-entry">
             <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://prefix.dev/channels/modular-community/packages/strata" target="_blank" rel="noopener"
-                    class="project-title-link">
-                    <span>Strata [Author]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">Mojo</span>
+              <h3 class="project-heading">
+                <a href="https://prefix.dev/channels/modular-community/packages/strata" target="_blank" rel="noopener"
+                  class="project-title-link">Strata [Author]</a>
+              </h3>
+              <div class="project-meta">
+                <span class="project-tech">Mojo</span>
+                <span class="project-host">prefix.dev</span>
               </div>
-              <a href="https://prefix.dev/channels/modular-community/packages/strata" target="_blank" rel="noopener"
-                class="project-url-badge" title="View package on prefix.dev">
-                <span>prefix.dev</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
             </div>
             <ul class="project-bullets">
               <li>Developing a pure Mojo machine learning library with Sklearn ergonomics and zero Python runtime dependencies.</li>
@@ -368,30 +196,14 @@
           <!-- Salmon Programming Language -->
           <article class="project-entry">
             <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://github.com/ethqnol/salmon" target="_blank" rel="noopener"
-                    class="project-title-link">
-                    <span>Salmon Programming Language [Author]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">C++</span>
+              <h3 class="project-heading">
+                <a href="https://github.com/ethqnol/salmon" target="_blank" rel="noopener"
+                  class="project-title-link">Salmon Programming Language [Author]</a>
+              </h3>
+              <div class="project-meta">
+                <span class="project-tech">C++</span>
+                <span class="project-host">github.com</span>
               </div>
-              <a href="https://github.com/ethqnol/salmon" target="_blank" rel="noopener" class="project-url-badge"
-                title="View repository on GitHub">
-                <span>github.com</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
             </div>
             <ul class="project-bullets">
               <li>Built an end-to-end compiled language called Salmon that targets native machine code via LLVM IR</li>
@@ -403,30 +215,14 @@
           <!-- Kluster-Fudge -->
           <article class="project-entry">
             <div class="project-top">
-              <div class="project-title-group">
-                <h3 class="project-heading">
-                  <a href="https://pypi.org/project/kluster-fudge/" target="_blank" rel="noopener"
-                    class="project-title-link">
-                    <span>Kluster-Fudge (PyPI) [Author]</span>
-                    <svg class="project-ext-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </h3>
-                <span class="lang-pill">Python</span>
+              <h3 class="project-heading">
+                <a href="https://pypi.org/project/kluster-fudge/" target="_blank" rel="noopener"
+                  class="project-title-link">Kluster-Fudge (PyPI) [Author]</a>
+              </h3>
+              <div class="project-meta">
+                <span class="project-tech">Python</span>
+                <span class="project-host">pypi.org</span>
               </div>
-              <a href="https://pypi.org/project/kluster-fudge/" target="_blank" rel="noopener" class="project-url-badge"
-                title="View package on PyPI">
-                <span>pypi.org</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V8H8" />
-                </svg>
-              </a>
             </div>
             <ul class="project-bullets">
               <li>A Python library for clustering categorical data using K-Modes with various distance metrics (<strong>3000+ downloads</strong>).</li>
@@ -441,36 +237,35 @@
 
       <!-- 3. WORK EXPERIENCE -->
       <section id="research" class="page-section">
-        <div class="section-title-wrap">
-          <h2 class="section-heading">Work Experience</h2>
-        </div>
+        <h2 class="section-heading">Work Experience</h2>
 
         <div class="experience-block">
           <div class="experience-top">
             <div>
               <h3 class="experience-title">Research Intern</h3>
-              <div class="experience-lab">MIT Jameel Clinic &bull; Cambridge, MA</div>
+              <div class="experience-lab">MIT Jameel Clinic, Cambridge, MA</div>
             </div>
             <div class="experience-period">October 2024 &ndash; Present</div>
           </div>
 
-          <div class="experience-content">
-            <ul class="experience-bullets">
-              <li>Performed clustering analysis on public health data.</li>
-              <li>Developed novel method to find the best clustering from clusterings generated with different hyperparameters.</li>
-              <li>Replicated &amp; verified cancer prediction computational models in published papers.</li>
-              <li>Co-designed <strong>a custom featurizer</strong> for a cancer prognostic machine learning model with an MIT PostDoc.</li>
-              <li>Had several of my projects featured in an MIT blog post: <a href="https://jclinic.mit.edu/from-traffic-data-to-traits-how-a-slow-clustering-job-led-me-to-mojo/" target="_blank" rel="noopener">See Blog Post</a></li>
-            </ul>
-          </div>
+          <ul class="experience-bullets">
+            <li>Performed clustering analysis on public health data.</li>
+            <li>Developed novel method to find the best clustering from clusterings generated with different hyperparameters.</li>
+            <li>Replicated &amp; verified cancer prediction computational models in published papers.</li>
+            <li>Co-designed <strong>a custom featurizer</strong> for a cancer prognostic machine learning model with an MIT PostDoc.</li>
+            <li>Had several of my projects featured in an MIT blog post: <a href="https://jclinic.mit.edu/from-traffic-data-to-traits-how-a-slow-clustering-job-led-me-to-mojo/" target="_blank" rel="noopener">See Blog Post</a></li>
+          </ul>
         </div>
       </section>
-
-      <!-- Footer Colophon -->
-      <footer class="site-colophon">
-        <p>Ethan Wu &bull; <a href="mailto:ewu@u.northwestern.edu">ewu@u.northwestern.edu</a> &bull; (978) 493-4946</p>
-      </footer>
     </main>
+
+    <footer class="site-colophon">
+      <span>Ethan Wu</span>
+      <a href="mailto:ewu@u.northwestern.edu">ewu@u.northwestern.edu</a>
+      <span>(978) 493-4946</span>
+      <a href="/fake-terms">Terms</a>
+    </footer>
+    </div>
   </div>
 
   <script src="main.js"></script>
